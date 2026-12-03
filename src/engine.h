@@ -1,0 +1,33 @@
+#ifndef LUCY_SRC_ENGINE
+#define LUCY_SRC_ENGINE
+
+
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include <lucy/core.h>
+
+#include "scene.h"
+
+
+
+// Fixed update frequency - the rate at which the engine's logic updates.
+extern unsigned int fixed_update_freq;
+// Default logic frequency is 30 Hz.
+#define DEFAULT_FIXED_UPDATE_FREQ 30
+
+// Fixed update time - the elapsed time in nanoseconds between each fixed update.
+extern long fixed_update_time;
+// Default fixed update time is (1 / 30 s) * (1000000000 ns / s).
+#define DEFAULT_FIXED_UPDATE_TIME 1000000000 / DEFAULT_FIXED_UPDATE_FREQ
+
+// Current scene loaded in the engine.
+extern lucy_scene current_scene;
+
+// Whether or not the engine is running.
+extern bool engine_running;
+
+
+
+#endif
