@@ -1,0 +1,72 @@
+#ifndef LUCY_SRC_MEMPOOL
+#define LUCY_SRC_MEMPOOL
+
+
+
+#include <stdlib.h>
+
+
+
+/* 
+ * Dynamically resizeable data structure that is designed to handle
+ * many neighboring memory blocks with high spatial locality.
+ * Maintains a free list in order to efficiently allocate memory
+ * without unnecessary reallocation.
+ */
+typedef struct mempool
+{
+	// Pointer to the memory block.
+	void *mem;
+	// Size of a single element, without metadata.
+	size_t raw_block_size;
+	// How much memory is used.
+	size_t used;
+	// How much memory is allocated.
+	size_t alloc;
+	// The first element in the free list.
+	int first_free;
+	// Number of elements in the memory pool (deleted or not).
+	int count;
+} mempool;
+
+// Size of a memory pool element's metadata in bits.
+#define MEMPOOL_METADATA_SIZE 32
+
+// Metadata bitfield for each element in a memory pool. Placed -after- each element.
+typedef struct mempool_metadata
+{
+	unsigned int deleted : 1;
+	unsigned int next_free : MEMPOOL_METADATA_SIZE - 1;
+} mempool_metadata;
+
+// Default initialization for memory pools.
+#define MEMPOOL_INIT(s) { NULL, s, 0, 0, -1, 0 }
+
+
+
+// Returns a pointer to the given element in a memory pool.
+static inline void *mp_get(mempool *m, int i)
+{
+	return (char *) m->mem + i * (m->raw_block_size + MEMPOOL_METADATA_SIZE);
+}
+
+
+
+// Creates a new memory pool.
+mempool mp_new(size_t raw_block_size);
+
+// Reserves a new element and returns its index.
+int mp_add(mempool *m);
+
+// Copies memory from the given location to the memory pool.
+void mp_put(mempool *m, void *src, int i);
+
+// Removes an element from a memory pool by its index.
+void mp_rm(mempool *m, int i);
+
+// Destroys a memory pool.
+void mp_free(mempool *m);
+
+
+
+#endif

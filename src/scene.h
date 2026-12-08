@@ -9,6 +9,7 @@
 
 #include "actor.h"
 #include "component.h"
+#include "mempool.h"
 
 
 
@@ -20,34 +21,17 @@ typedef struct scene
 	// Usage/allocation trackers for the actor array.
 	unsigned int actors_used;
 	unsigned int actors_alloc;
-
-	// Reference to the next free scene slot.
-	lucy_scene next_free;
-	// True if this scene has been deleted.
-	bool deleted;
-
 	// True if the scene has already started running.
 	bool has_started;
 } scene;
 
 // Pool of all scenes.
-extern scene *scene_pool;
-
-// Usage & allocation trackers for the scene pool.
-extern unsigned int scene_used, scene_alloc;
-
-// Reference to the next free scene slot.
-extern lucy_scene scene_first_free;
-
-// The lowest scene address ('zero')
-#define FIRST_SCENE 1
-
-
+extern mempool scene_pool;
 
 // Dereferences a lucy_scene into a plain scene *.
-inline scene *derefs(lucy_scene s)
+static inline scene *derefs(lucy_scene s)
 {
-	return &scene_pool[s - FIRST_SCENE];
+	return (scene *) mp_get(&scene_pool, s);
 }
 
 

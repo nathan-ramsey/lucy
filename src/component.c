@@ -7,21 +7,19 @@
 
 
 
-cmp_tmp *cmp_tmp_pool = NULL;
-
-unsigned int cmp_tmp_used = 0;
-
-unsigned int cmp_tmp_alloc = 0;
+mempool cmp_tmp_pool = MEMPOOL_INIT(sizeof(cmp_tmp));
 
 
 
-component *component_pool = NULL;
+mempool component_pool = MEMPOOL_INIT(sizeof(component));
 
-unsigned int component_used = 0;
 
-unsigned int component_alloc = 0;
 
-lucy_component cmp_first_free = lucy_NULL_COMPONENT;
+void component_free_all()
+{
+	mp_free(&cmp_tmp_pool);
+	mp_free(&component_pool);
+}
 
 
 
@@ -46,50 +44,25 @@ void destroy_cmp(lucy_component cmp)
 	if (dereft(type_of_cmp(cmp))->destroy != NULL)
 		dereft(type_of_cmp(cmp))->destroy(cmp);
 	free(derefc(cmp)->storage);
-	derefc(cmp)->deleted = true;
-	derefc(cmp)->next_free = cmp_first_free;
-	cmp_first_free = cmp;
+	mp_rm(&component_pool, cmp);
 }
 
 
 
 // Initializes a component instance.
-static void init_cmp_inst(unsigned int i, lucy_component_type type)
+static void init_cmp_inst(lucy_component cmp, lucy_component_type type)
 {
-	component_pool[i].type = type;
-	component_pool[i].parent = lucy_NULL_ACTOR;
-	component_pool[i].storage = malloc(dereft(type)->strg_size);
-	component_pool[i].next_free = lucy_NULL_COMPONENT;
-	component_pool[i].deleted = false;
+	derefc(cmp)->type = type;
+	derefc(cmp)->parent = lucy_NULL_ACTOR;
+	derefc(cmp)->storage = malloc(dereft(type)->strg_size);
 }
 
 
 
 lucy_component cmp_new_instance(lucy_component_type type)
 {
-	lucy_component res;
-	if (cmp_first_free == lucy_NULL_COMPONENT)
-	{
-		res = component_used + FIRST_CMP;
-		component_used++;
-
-		if (component_used > component_alloc)
-		{
-			if (component_alloc == 0) component_alloc = component_used;
-			else component_alloc *= 2;
-
-			component *tmp = realloc(component_pool, component_alloc * sizeof(component));
-			component_pool = tmp;
-			// TODO: handle realloc failure
-		}
-	}
-	else
-	{
-		res = cmp_first_free;
-		cmp_first_free = derefc(res)->next_free;
-	}
-
-	init_cmp_inst(res - FIRST_CMP, type);
+	lucy_component res = mp_add(&component_pool);
+	init_cmp_inst(res, type);
 	return res;
 }
 
@@ -97,17 +70,17 @@ lucy_component cmp_new_instance(lucy_component_type type)
 
 // Initializes a component template.
 void init_cmp_tmp(
-		unsigned int i,
+		lucy_component_type type,
 		void (*start)(lucy_component),
 		void (*update)(lucy_component),
 		void (*destroy)(lucy_component),
 		size_t strg_size
 	)
 {
-	cmp_tmp_pool[i].start = start;
-	cmp_tmp_pool[i].update = update;
-	cmp_tmp_pool[i].destroy = destroy;
-	cmp_tmp_pool[i].strg_size = strg_size;
+	dereft(type)->start = start;
+	dereft(type)->update = update;
+	dereft(type)->destroy = destroy;
+	dereft(type)->strg_size = strg_size;
 }
 
 
@@ -119,17 +92,8 @@ lucy_component_type lucy_register_component(
 		size_t storage_size
 	)
 {
-	lucy_component_type res = cmp_tmp_used + FIRST_CMP;
-
-	cmp_tmp_used++;
-	if (cmp_tmp_used > cmp_tmp_alloc)
-	{
-		cmp_tmp_alloc *= 2;
-		cmp_tmp *tmp = realloc(cmp_tmp_pool, cmp_tmp_alloc * sizeof(cmp_tmp));
-		cmp_tmp_pool = tmp;
-	}
-
-	init_cmp_tmp(res - FIRST_CMP, start, update, destroy, storage_size);
+	lucy_component_type res = mp_add(&cmp_tmp_pool);
+	init_cmp_tmp(res, start, update, destroy, storage_size);
 	return res;
 }
 

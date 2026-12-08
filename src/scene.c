@@ -5,17 +5,12 @@
 
 #include "actor.h"
 #include "component.h"
+#include "mempool.h"
 #include "scene.h"
 
 
 
-scene *scene_pool = NULL;
-
-unsigned int scene_used = 0;
-
-unsigned int scene_alloc = 0;
-
-lucy_scene scene_first_free = lucy_NULL_SCENE;
+mempool scene_pool = MEMPOOL_INIT(sizeof(scene));
 
 
 
@@ -37,43 +32,20 @@ void update_scene(lucy_scene scene)
 
 
 // Initializes a new scene with default values.
-void init_scene(unsigned int i)
+void init_scene(lucy_scene scene)
 {
-	scene_pool[i].actors = NULL;
-	scene_pool[i].actors_used = 0;
-	scene_pool[i].actors_alloc = 0;
-	scene_pool[i].next_free = lucy_NULL_SCENE;
-	scene_pool[i].deleted = false;
-	scene_pool[i].has_started = false;
+	derefs(scene)->actors = NULL;
+	derefs(scene)->actors_used = 0;
+	derefs(scene)->actors_alloc = 0;
+	derefs(scene)->has_started = false;
 }
 
 
 
 lucy_scene lucy_new_scene()
 {
-	lucy_scene res;
-	if (scene_first_free == lucy_NULL_SCENE)
-	{
-		res = scene_used + FIRST_SCENE;
-		scene_used++;
-
-		if (scene_used > scene_alloc)
-		{
-			if (scene_alloc == 0) scene_alloc = scene_used;
-			else scene_alloc *= 2;
-
-			scene *tmp = realloc(scene_pool, scene_alloc * sizeof(scene));
-			scene_pool = tmp;
-			// TODO: handle realloc failure
-		}
-	}
-	else
-	{
-		res = scene_first_free;
-		scene_first_free = derefs(res)->next_free;
-	}
-
-	init_scene(res - FIRST_SCENE);
+	lucy_scene res = mp_add(&scene_pool);
+	init_scene(res);
 	return res;
 }
 
@@ -88,9 +60,7 @@ void lucy_destroy_scene(lucy_scene scene)
 			destroy_actor(derefs(scene)->actors[i]);
 	free(derefs(scene)->actors);
 
-	derefs(scene)->deleted = true;
-	derefs(scene)->next_free = scene_first_free;
-	scene_first_free = scene;
+	mp_rm(&scene_pool, scene);
 }
 
 

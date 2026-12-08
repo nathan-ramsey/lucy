@@ -7,6 +7,8 @@
 
 #include <lucy/core.h>
 
+#include "mempool.h"
+
 
 
 // Component template internal representation.
@@ -25,21 +27,12 @@ typedef struct cmp_tmp
 } cmp_tmp;
 
 // The pool of all component templates.
-extern cmp_tmp *cmp_tmp_pool;
+extern mempool cmp_tmp_pool;
 
-// Usage & allocation trackers for the template pool.
-extern unsigned int cmp_tmp_used, cmp_tmp_alloc;
-
-// The first component type to be given out.
-#define FIRST_TYPE 1
-
-
-
-// Dereferences a lucy_component_type into a plain cmp_tmp *.
-inline cmp_tmp *dereft(lucy_component_type t)
+// Dereferences a lucy_component_type into a cmp_tmp *.
+static inline cmp_tmp *dereft(lucy_component_type t)
 {
-	// TODO: sanitize input
-	return &cmp_tmp_pool[t - FIRST_TYPE];
+	return (cmp_tmp *) mp_get(&cmp_tmp_pool, t);
 }
 
 
@@ -54,42 +47,30 @@ typedef struct component
 
 	// Pointer to the storage block.
 	void *storage;
-
-	// The next component slot that should be overwritten.
-	lucy_component next_free;
-	// Whether or not this component has been deleted.
-	bool deleted;
 } component;
 
 // Pool of all components.
-extern component *component_pool;
+extern mempool component_pool;
 
-// Usage & allocation trackers for the component pool.
-extern unsigned int component_used, component_alloc;
-
-// Tracks the first element in the pool that should be overwritten.
-extern lucy_component cmp_first_free;
-
-// The lowest component address ('zero').
-#define FIRST_CMP 1
-
-
-
-// Dereferences a lucy_component into a plain component *.
-inline component *derefc(lucy_component c)
+// Dereferences a lucy_component into a component *.
+static inline component *derefc(lucy_component c)
 {
-	// TODO: sanitize input
-	return &component_pool[c - FIRST_CMP];
+	return (component *) mp_get(&component_pool, c);
 }
 
 
 
 // Gets a component's type.
-inline lucy_component_type type_of_cmp(lucy_component cmp)
+static inline lucy_component_type type_of_cmp(lucy_component cmp)
 {
 	if (cmp == lucy_NULL_COMPONENT) return lucy_NULL_COMPONENT_TYPE;
-	return component_pool[cmp - FIRST_CMP].type;
+	return derefc(cmp)->type;
 }
+
+
+
+// Frees all component-used memory.
+void component_free_all();
 
 
 

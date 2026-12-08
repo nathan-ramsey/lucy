@@ -5,16 +5,11 @@
 
 #include "actor.h"
 #include "component.h"
+#include "mempool.h"
 
 
 
-actor *actor_pool = NULL;
-
-unsigned int actor_used = 0;
-
-unsigned int actor_alloc = 0;
-
-lucy_actor actor_first_free = lucy_NULL_ACTOR;
+mempool actor_pool = MEMPOOL_INIT(sizeof(actor));
 
 
 
@@ -41,50 +36,25 @@ void destroy_actor(lucy_actor actor)
 	for (unsigned int i = 0; i < MAX_CMPS; i++)
 		if (derefa(actor)->components[i] != lucy_NULL_COMPONENT)
 			destroy_cmp(derefa(actor)->components[i]);
-	derefa(actor)->deleted = true;
-	derefa(actor)->next_free = actor_first_free;
-	actor_first_free = actor;
+	mp_rm(&actor_pool, actor);
 }
 
 
 
 // Initializes an actor to its default value.
-static void init_actor(unsigned int i)
+static void init_actor(lucy_actor actor)
 {
 	for (unsigned int j = 0; j < MAX_CMPS; j++)
-		actor_pool[i].components[j] = lucy_NULL_COMPONENT;
-	actor_pool[i].parent = lucy_NULL_SCENE;
-	actor_pool[i].next_free = lucy_NULL_ACTOR;
-	actor_pool[i].deleted = false;
+		derefa(actor)->components[j] = lucy_NULL_COMPONENT;
+	derefa(actor)->parent = lucy_NULL_SCENE;
 }
 
 
 
 lucy_actor lucy_new_actor()
 {
-	lucy_actor res;
-	if (actor_first_free == lucy_NULL_ACTOR)
-	{
-		res = actor_used + FIRST_ACT;
-		actor_used++;
-
-		if (actor_used > actor_alloc)
-		{
-			if (actor_alloc == 0) actor_alloc = actor_used;
-			else actor_alloc *= 2;
-
-			actor *tmp = realloc(actor_pool, actor_alloc * sizeof(actor));
-			actor_pool = tmp;
-			// TODO: handle realloc failure
-		}
-	}
-	else
-	{
-		res = actor_first_free;
-		actor_first_free = derefa(res)->next_free;
-	}
-
-	init_actor(res - FIRST_ACT);
+	lucy_actor res = mp_add(&actor_pool);
+	init_actor(res);
 	return res;
 }
 

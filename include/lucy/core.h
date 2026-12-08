@@ -14,24 +14,24 @@
  */
 
 // Smart reference to a scene.
-typedef unsigned int lucy_scene;
+typedef int lucy_scene;
 // Indicates no scene.
-#define lucy_NULL_SCENE 0
+#define lucy_NULL_SCENE -1
 
 // Smart reference to an actor.
-typedef unsigned int lucy_actor;
+typedef int lucy_actor;
 // Indicates no actor.
-#define lucy_NULL_ACTOR 0
+#define lucy_NULL_ACTOR -1
 
 // Component type: refers to a template used to construct new instances of components.
-typedef unsigned int lucy_component_type;
+typedef int lucy_component_type;
 // Indicates no component type.
-#define lucy_NULL_COMPONENT_TYPE 0
+#define lucy_NULL_COMPONENT_TYPE -1
 
 // Smart reference to a component instance.
-typedef unsigned int lucy_component;
+typedef int lucy_component;
 // Indicates no component.
-#define lucy_NULL_COMPONENT 0
+#define lucy_NULL_COMPONENT -1
 
 
 
