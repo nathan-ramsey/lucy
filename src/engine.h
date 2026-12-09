@@ -19,8 +19,9 @@ extern unsigned int fixed_update_freq;
 
 // Fixed update time - the elapsed time in nanoseconds between each fixed update.
 extern long fixed_update_time;
-// Default fixed update time is (1 / 30 s) * (1000000000 ns / s).
-#define DEFAULT_FIXED_UPDATE_TIME 1000000000 / DEFAULT_FIXED_UPDATE_FREQ
+// Default fixed update time is (30 Hz) * (1B ns / s).
+#define BILLION 1000000000
+#define DEFAULT_FIXED_UPDATE_TIME (BILLION / DEFAULT_FIXED_UPDATE_FREQ)
 
 // Current scene loaded in the engine.
 extern lucy_scene current_scene;

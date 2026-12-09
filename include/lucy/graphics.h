@@ -1,0 +1,63 @@
+#ifndef LUCY_GRAPHICS
+#define LUCY_GRAPHICS
+
+
+
+#include <stdlib.h>
+
+#include <lucy/core.h>
+
+
+
+/*
+ * Like in the core engine, the graphics engine also uses handles to manage internal
+ * representations. This allows for increased performance behind the scenes and easy manipulation
+ * from programmers using Lucy.
+ */
+
+// Smart reference to a sprite.
+typedef int lucy_sprite;
+// Indicates no sprite.
+#define lucy_NULL_SPRITE -1
+
+// Smart references to a texture.
+typedef int lucy_texture;
+// Indicates no texture.
+#define lucy_NULL_TEXTURE -1
+
+
+
+/*
+ * Sprites: a single graphics object that is drawn to the screen.
+ */
+
+// Create a new sprite from a texture.
+lucy_sprite lucy_new_sprite(lucy_texture texture);
+
+// Copies a sprite.
+lucy_sprite lucy_copy_sprite(lucy_sprite original);
+
+// Draws a sprite to the current frame.
+void lucy_draw_sprite(lucy_sprite sprite);
+
+// Destroys a sprite.
+void lucy_destroy_sprite(lucy_sprite sprite);
+
+
+
+/*
+ * Textures: a wrapper for SDL textures that allows for straightforward loading and
+ * management by Lucy users.
+ * Note: Textures are unloaded/reloaded by the engine automatically. Doing it manually
+ * is not recommended for general use.
+ */
+
+// Load a texture from an image file.
+lucy_texture lucy_load_texture(const char *path);
+
+// Unloads a texture.
+void lucy_unload_texture(lucy_texture texture);
+
+
+
+#endif

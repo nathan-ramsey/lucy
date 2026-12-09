@@ -38,7 +38,6 @@ static void exit_game_loop()
 static struct timespec current_time, last_time;
 // Elapsed time since last game loop.
 static long elapsed;
-#define BILLION 1000000000
 
 // Main game loop.
 static void run_game_loop()
