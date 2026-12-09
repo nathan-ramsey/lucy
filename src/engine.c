@@ -34,14 +34,16 @@ static void exit_game_loop()
 
 
 
-// Timespec for measuring frame updates in nanoseconds.
-static struct timespec timer;
-// Elapsed frame time.
-static long current = 0, previous = 0;
+// Timespecs for measuring frame updates in nanoseconds.
+static struct timespec current_time, last_time;
+// Elapsed time since last game loop.
+static long elapsed;
+#define BILLION 1000000000
 
 // Main game loop.
 static void run_game_loop()
 {
+	clock_gettime(CLOCK_MONOTONIC, &last_time);
 	while (true)
 	{
 		if (!engine_running)
@@ -60,12 +62,11 @@ static void run_game_loop()
 
 		if (current_scene != lucy_NULL_SCENE)
 		{
-			previous = current;
-			clock_gettime(CLOCK_MONOTONIC, &timer);
-			current = timer.tv_nsec;
-
-			if (current - previous >= fixed_update_time)
+			clock_gettime(CLOCK_MONOTONIC, &current_time);
+			elapsed = (current_time.tv_sec - last_time.tv_sec) * BILLION + (current_time.tv_nsec - last_time.tv_nsec);
+			if (elapsed >= fixed_update_time)
 			{
+				last_time = current_time;
 				update_scene(current_scene);
 			}
 		}

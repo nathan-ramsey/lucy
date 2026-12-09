@@ -34,7 +34,7 @@ void start_cmp(lucy_component cmp)
 void update_cmp(lucy_component cmp)
 {
 	if (dereft(type_of_cmp(cmp))->update == NULL) return;
-	dereft(type_of_cmp(cmp))->start(cmp);
+	dereft(type_of_cmp(cmp))->update(cmp);
 }
 
 

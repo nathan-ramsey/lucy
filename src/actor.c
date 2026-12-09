@@ -92,7 +92,7 @@ void lucy_add_component(lucy_actor actor, lucy_component_type type)
 			lucy_component cmp = cmp_new_instance(type);
 			derefc(cmp)->parent = actor;
 			derefa(actor)->components[i] = cmp;
-			start_cmp(cmp);
+			// start_cmp(cmp);
 			return;
 		}
 	}
