@@ -7,6 +7,7 @@
 #include <lucy/core.h>
 
 #include "engine.h"
+#include "graphics.h"
 #include "scene.h"
 
 
@@ -91,7 +92,8 @@ lucy_scene lucy_current_scene()
 void lucy_start()
 {
 	if (engine_running) return;
-
 	engine_running = true;
+
+	init_graphics();
 	run_game_loop();
 }

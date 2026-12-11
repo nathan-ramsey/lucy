@@ -5,8 +5,10 @@
 
 #include <lucy/graphics.h>
 
+#include "graphics.h"
 #include "mempool.h"
 #include "sprite.h"
+#include "texture.h"
 
 
 
@@ -16,8 +18,8 @@ mempool sprite_pool = MEMPOOL_INIT(sizeof(sprite));
 
 lucy_sprite lucy_new_sprite(lucy_texture texture)
 {
-	// TODO: link the texture
 	lucy_sprite res = mp_add(&sprite_pool);
+	derefp(res)->texture = derefx(texture)->sdl_texture;
 	return res;
 }
 
@@ -36,7 +38,7 @@ void lucy_draw_sprite(lucy_sprite sprite)
 {
 	// TODO: draw a sprite anywhere on the screen.
 	SDL_FRect pos = (SDL_FRect) { 0, 0, 400, 400 };
-	// SDL_RenderTexture(renderer, derefp(sprite)->texture, &pos, &pos);
+	SDL_RenderTexture(renderer, derefp(sprite)->texture, &pos, &pos);
 }
 
 

@@ -37,9 +37,6 @@ lucy_sprite lucy_new_sprite(lucy_texture texture);
 // Copies a sprite.
 lucy_sprite lucy_copy_sprite(lucy_sprite original);
 
-// Draws a sprite to the current frame.
-void lucy_draw_sprite(lucy_sprite sprite);
-
 // Destroys a sprite.
 void lucy_destroy_sprite(lucy_sprite sprite);
 

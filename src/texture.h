@@ -1,0 +1,38 @@
+#ifndef LUCY_SRC_TEXTURE
+#define LUCY_SRC_TEXTURE
+
+
+
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_render.h>
+
+#include <lucy/graphics.h>
+
+#include "mempool.h"
+
+
+
+// Internal representation for the engine's textures.
+typedef struct texture
+{
+	// Pointer to the SDL texture.
+	SDL_Texture *sdl_texture;
+} texture;
+
+// Pool of all textures.
+extern mempool texture_pool;
+
+// Dereferences a lucy_texture into a texture *.
+static inline texture *derefx(lucy_texture x)
+{
+	return (texture *) mp_get(&texture_pool, x);
+}
+
+
+
+// Loads an SDL texture.
+SDL_Texture *load_sdl_texture(const char *path);
+
+
+
+#endif

@@ -7,6 +7,11 @@ LIB_PATH = lib
 OBJ_PATH = obj
 SRC_PATH = src
 
+# SDL options.
+SDL_PATH = /usr/local/include
+SDL_INCL = -I$(SDL_PATH)
+SDL_PKGCONFIG = `pkg-config --cflags --libs sdl3 sdl3-image`
+
 # Shared library output file.
 TARGET = $(LIB_PATH)/lucy.so
 
@@ -39,12 +44,12 @@ release: COMPILE_OPT = -c -fPIC -O2 -std=c99 -MMD -MP
 # Linking step.
 $(TARGET): $(OBJ_C)
 	@mkdir -p $(LIB_PATH)
-	gcc $^ -o $@ $(LINK_OPT)
+	gcc $^ -o $@ $(LINK_OPT) $(SDL_PKGCONFIG)
 
 # Compilation step.
 $(OBJ_PATH)/%.o: $(SRC_PATH)/%.c
 	@mkdir -p $(OBJ_PATH)
-	gcc $(COMPILE_OPT) $(GCC_INCL) $< -o $@ 
+	gcc $(COMPILE_OPT) $(GCC_INCL) $(SDL_INCL) $< -o $@ 
 
 
 
