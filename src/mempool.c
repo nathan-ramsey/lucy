@@ -15,6 +15,7 @@ mempool mp_new(size_t raw_block_size)
 int mp_add(mempool *m)
 {
 	int i;
+	mempool_mtdt *mtdt;
 	if (m->first_free < 0)
 	{
 		i = m->used / (m->raw_block_size + sizeof(mempool_mtdt));
@@ -31,19 +32,18 @@ int mp_add(mempool *m)
 			// TODO: handle realloc failure
 		}
 
-		mempool_mtdt *mtdt = mp_mtdt(m, i);
-		mtdt->deleted = 0;
-		mtdt->next_free = -1;
+		mtdt = mp_mtdt(m, i);
 		m->count++;
 	}
 	else
 	{
 		i = m->first_free;
-		mempool_mtdt *mtdt = mp_mtdt(m, i);
+		mtdt = mp_mtdt(m, i);
 		m->first_free = mtdt->next_free;
-		mtdt->deleted = 0;
-		mtdt->next_free = -1;
 	}
+
+	mtdt->deleted = 0;
+	mtdt->next_free = -1;
 	
 	return i;
 }
