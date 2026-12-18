@@ -18,6 +18,9 @@ extern SDL_Renderer *renderer;
 // Initializes graphics and creates the window & renderer.
 void init_graphics();
 
+// Graphics loop.
+void update_graphics();
+
 
 
 #endif

@@ -30,6 +30,7 @@ static lucy_scene next_scene = lucy_NULL_SCENE;
 // Safely exits the game loop.
 static void exit_game_loop()
 {
+	// TODO: handle all cleanup
 	return;
 }
 
@@ -68,6 +69,7 @@ static void run_game_loop()
 			{
 				last_time = current_time;
 				update_scene(current_scene);
+				update_graphics();
 			}
 		}
 	}
@@ -96,4 +98,11 @@ void lucy_start()
 
 	init_graphics();
 	run_game_loop();
+}
+
+
+
+void lucy_stop()
+{
+	engine_running = false;
 }
