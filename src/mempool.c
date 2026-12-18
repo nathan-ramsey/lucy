@@ -59,7 +59,9 @@ void mp_put(mempool *m, void *src, int i)
 
 void mp_rm(mempool *m, int i)
 {
-	set_metadata(m, i, 1, m->first_free);
+	mempool_mtdt *mtdt = mp_mtdt(m, i);
+	mtdt->deleted = 1;
+	mtdt->next_free = m->first_free;
 	m->first_free = i;
 }
 

@@ -7,8 +7,10 @@
 // A simple (and bad, LOL) sprite renderer component.
 void sr_start(lucy_component this)
 {
-	lucy_texture txt = lucy_load_texture("assets/lucy.png");
-	*((lucy_sprite *) lucy_storage(this)) = lucy_new_sprite(txt);
+	lucy_texture txt = lucy_load_texture("assets/spaghetti.png");
+	lucy_sprite sprite = lucy_new_sprite(txt);
+	*((lucy_sprite *) lucy_storage(this)) = sprite;
+	lucy_sprite_warm(sprite);
 }
 
 

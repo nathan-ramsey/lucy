@@ -37,6 +37,9 @@ lucy_sprite lucy_new_sprite(lucy_texture texture);
 // Copies a sprite.
 lucy_sprite lucy_copy_sprite(lucy_sprite original);
 
+// Loads a sprite to be drawn every single frame.
+void lucy_sprite_warm(lucy_sprite sprite);
+
 // Destroys a sprite.
 void lucy_destroy_sprite(lucy_sprite sprite);
 
