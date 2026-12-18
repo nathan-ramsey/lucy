@@ -3,12 +3,91 @@
 
 
 
-#include <stdlib.h>
+#include <math.h>
+#include <stdint.h>
+
+
+
+/* 
+ * Cartesian 2D vectors, and useful operations to go with them.
+ */
+
+// Cartesian 2D vector.
+typedef struct __lucy_vector2
+{
+	float x;
+	float y;
+} lucy_vector2;
+
+// Adds u and v.
+static inline lucy_vector2 lucy_vector2_add(lucy_vector2 u, lucy_vector2 v)
+{
+	return (lucy_vector2) { u.x + v.x, u.y + v.y };
+}
+
+// Subtracts v from u.
+static inline lucy_vector2 lucy_vector2_subtract(lucy_vector2 u, lucy_vector2 v)
+{
+	return (lucy_vector2) { u.x - v.x, u.y - v.y };
+}
+
+// Multiplies u by a scalar c.
+static inline lucy_vector2 lucy_vector2_scalar(lucy_vector2 u, float c)
+{
+	return (lucy_vector2) { u.x * c, u.y * c };
+}
+
+// Computes the dot product of u and v.
+static inline float lucy_vector2_dot(lucy_vector2 u, lucy_vector2 v)
+{
+	return u.x * v.x + u.y * v.y;
+}
+
+// Computes the magnitude of u.
+static inline float lucy_vector2_magnitude(lucy_vector2 u)
+{
+	return sqrtf(u.x * u.x + u.y * u.y);
+}
+
+// Returns u divided by its magnitude.
+static inline lucy_vector2 lucy_vector2_normalize(lucy_vector2 u)
+{
+	return lucy_vector2_scalar(u, 1.0f / lucy_vector2_magnitude(u));
+}
 
 
 
 /*
- * All types in the Lucy engine are simply smart references to their internal
+ * 2D rectangles: used for drawing textures!
+ */
+
+// Rectangle.
+typedef struct __lucy_rectangle
+{
+	float x;
+	float y;
+	float width;
+	float height;
+} lucy_rectangle;
+
+// Shifts a lucy_rectangle by a lucy_vector2.
+static inline void lucy_rectangle_offset(lucy_rectangle *rect, lucy_vector2 u)
+{
+	rect->x += u.x;
+	rect->y += u.y;
+}
+
+// Scales a lucy_rectangle by a lucy_vector2.
+static inline void lucy_rectangle_scale(lucy_rectangle *rect, lucy_vector2 u)
+{
+	rect->width *= u.x;
+	rect->height *= u.y;
+}
+
+
+
+/*
+ * All complex types in the Lucy engine are simply smart references to their internal
  * representation. This allows for high performance behind the scenes as well as easy
  * manipulation via Lucy's functions.
  */
