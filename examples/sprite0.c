@@ -25,7 +25,7 @@ int main()
 	lucy_add_actor(house, lucy);
 	// Run the engine.
 	lucy_load_scene(house);
-	// We can now simulate a stubborn dog.
+	// We can now draw Lucy eating spaghetti.
 	lucy_start();
 
 	return 0;
