@@ -1,40 +1,7 @@
 #include <stdlib.h>
-#include <stdint.h>
 #include <string.h>
 
 #include "mempool.h"
-
-
-
-// Helper function to set element metadata.
-static void set_metadata(mempool *m, int i, int del, int nf)
-{
-	if (i < 0) return;
-	mempool_metadata *addr = (mempool_metadata *) (
-			(char *) m->mem
-			+ i * (m->raw_block_size + MEMPOOL_METADATA_SIZE)
-			+ m->raw_block_size
-		);
-	*addr = (mempool_metadata) {
-		.deleted = (del == 0) ? 0 : 1,
-		.next_free = nf
-	};
-}
-
-
-
-// Helper function to get element metadata. Returns deleted flag, copies next_free bits to nf.
-static int get_metadata(mempool *m, int i, int *nf)
-{
-	if (i < 0) return -1;
-	mempool_metadata *addr = (mempool_metadata *) (
-			(char *) m->mem
-			+ i * (m->raw_block_size + MEMPOOL_METADATA_SIZE)
-			+ m->raw_block_size
-		);
-	if (nf != NULL) *nf = addr->next_free;
-	return addr->deleted;
-}
 
 
 
@@ -50,8 +17,8 @@ int mp_add(mempool *m)
 	int i;
 	if (m->first_free < 0)
 	{
-		i = m->used / (m->raw_block_size + MEMPOOL_METADATA_SIZE);
-		m->used += m->raw_block_size + MEMPOOL_METADATA_SIZE;
+		i = m->used / (m->raw_block_size + sizeof(mempool_mtdt));
+		m->used += m->raw_block_size + sizeof(mempool_mtdt);
 		if (m->used > m->alloc)
 		{
 			if (m->alloc <= 0)
@@ -64,16 +31,20 @@ int mp_add(mempool *m)
 			// TODO: handle realloc failure
 		}
 
-		set_metadata(m, i, 0, 0);
+		mempool_mtdt *mtdt = mp_mtdt(m, i);
+		mtdt->deleted = 0;
+		mtdt->next_free = -1;
+		m->count++;
 	}
 	else
 	{
 		i = m->first_free;
-		get_metadata(m, i, &m->first_free);
-		set_metadata(m, i, 0, 0);
+		mempool_mtdt *mtdt = mp_mtdt(m, i);
+		m->first_free = mtdt->next_free;
+		mtdt->deleted = 0;
+		mtdt->next_free = -1;
 	}
 	
-	m->count++;
 	return i;
 }
 

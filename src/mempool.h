@@ -29,15 +29,12 @@ typedef struct mempool
 	int count;
 } mempool;
 
-// Size of a memory pool element's metadata in bits.
-#define MEMPOOL_METADATA_SIZE 32
-
 // Metadata bitfield for each element in a memory pool. Placed -after- each element.
-typedef struct mempool_metadata
+typedef struct __mempool_mtdt
 {
 	unsigned int deleted : 1;
-	unsigned int next_free : MEMPOOL_METADATA_SIZE - 1;
-} mempool_metadata;
+	signed int next_free : 32;
+} mempool_mtdt;
 
 // Default initialization for memory pools.
 #define MEMPOOL_INIT(s) { NULL, s, 0, 0, -1, 0 }
@@ -47,7 +44,13 @@ typedef struct mempool_metadata
 // Returns a pointer to the given element in a memory pool.
 static inline void *mp_get(mempool *m, int i)
 {
-	return (char *) m->mem + i * (m->raw_block_size + MEMPOOL_METADATA_SIZE);
+	return (char *) m->mem + i * (m->raw_block_size + sizeof(mempool_mtdt));
+}
+
+// Returns an element's metadata.
+static inline mempool_mtdt *mp_mtdt(mempool *m, int i)
+{
+	return (mempool_mtdt *) ((char *) mp_get(m, i) + m->raw_block_size);
 }
 
 
