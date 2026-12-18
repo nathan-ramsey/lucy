@@ -29,4 +29,10 @@ static inline sprite *derefp(lucy_sprite p)
 
 
 
+// Very temporary sprite-drawing functions
+void draw_sprite(lucy_sprite sprite);
+void draw_all();
+
+
+
 #endif

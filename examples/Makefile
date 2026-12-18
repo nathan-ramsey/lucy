@@ -23,6 +23,8 @@ acs0:
 	gcc acs0.c $(GCC_FLAGS) -o example
 acs1:
 	gcc acs1.c $(GCC_FLAGS) -o example
+sprite0:
+	gcc sprite0.c $(GCC_FLAGS) -o example
 
 # Remove the example binary.
 clean:
