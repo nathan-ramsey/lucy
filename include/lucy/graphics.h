@@ -66,6 +66,9 @@ void lucy_unload_texture(lucy_texture texture);
 // Returns the component ID of lucy_spriterenderer.
 lucy_component_type lucy_spriterenderer();
 
+// Loads a texture for the lucy_spriterenderer to use.
+void lucy_spriterenderer_texture(lucy_actor actor, const char *filepath);
+
 // Sets drawing source of the given actor's lucy_spriterenderer component.
 void lucy_spriterenderer_source(lucy_actor actor, lucy_rectangle source);
 

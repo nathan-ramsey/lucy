@@ -28,9 +28,9 @@ struct __data
 static void start(lucy_component this)
 {
 	struct __data *data = (struct __data *) lucy_storage(this);
-	data->texture = lucy_load_texture("assets/spaghetti.png");
-	data->sprite = lucy_new_sprite(data->texture);
-	data->renderable = renderable_warm(data->sprite);
+	data->texture = lucy_NULL_TEXTURE;
+	data->sprite = lucy_NULL_SPRITE;
+	data->renderable = -1;
 }
 
 
@@ -65,6 +65,23 @@ lucy_component_type lucy_spriterenderer()
 			);
 	}
 	return id;
+}
+
+
+
+void lucy_spriterenderer_texture(lucy_actor actor, const char *filepath)
+{
+	lucy_component cmp = lucy_get_component(actor, id);
+	if (cmp < 0) return;
+
+	struct __data *data = (struct __data *) lucy_storage(cmp);
+	
+	if (data->sprite >= 0) lucy_destroy_sprite(data->sprite);
+	if (data->renderable >= 0) renderable_cool(data->renderable);
+	
+	lucy_texture t = lucy_load_texture(filepath);
+	data->sprite = lucy_new_sprite(t);
+	data->renderable = renderable_warm(data->sprite);
 }
 
 

@@ -5,6 +5,8 @@
 
 void dog_init(lucy_component this)
 {
+	// Set the spriterenderer's texture.
+	lucy_spriterenderer_texture(lucy_parent_actor(this), "assets/spaghetti.png");
 	// Set source and destination rects for drawing.
 	lucy_spriterenderer_source(
 			lucy_parent_actor(this),
