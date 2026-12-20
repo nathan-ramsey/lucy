@@ -24,7 +24,7 @@ GCC_LINK = -L$(LIB_PATH)
 
 
 # Source files.
-SRC_C = $(wildcard src/*.c)
+SRC_C = $(wildcard src/*.c) $(wildcard src/component/*.c)
 
 # Generated .o files from the compiler.
 OBJ_C = $(patsubst src/%.c, $(OBJ_PATH)/%.o, $(SRC_C))
@@ -48,7 +48,7 @@ $(TARGET): $(OBJ_C)
 
 # Compilation step.
 $(OBJ_PATH)/%.o: $(SRC_PATH)/%.c
-	@mkdir -p $(OBJ_PATH)
+	@mkdir -p $(OBJ_PATH) $(OBJ_PATH)/component
 	gcc $(COMPILE_OPT) $(GCC_INCL) $(SDL_INCL) $< -o $@ 
 
 

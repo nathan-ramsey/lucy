@@ -18,15 +18,29 @@ mempool sprite_pool = MEMPOOL_INIT(sizeof(sprite));
 
 
 
-mempool renderable_pool = MEMPOOL_INIT(sizeof(renderable));
+// Pool of renderables.
+static mempool renderable_pool = MEMPOOL_INIT(sizeof(renderable));
 
 
 
-int sprite_load_hot(lucy_sprite p)
+int renderable_warm(lucy_sprite p)
 {
-	int r = mp_add(&renderable_pool);
-	memcpy(mp_get(&renderable_pool, r), derefp(p), sizeof(sprite));
-	return r;
+	int res = mp_add(&renderable_pool);
+	renderable *r = mp_get(&renderable_pool, res);
+	memcpy(r, derefp(p), sizeof(sprite));
+	r->id = p;
+	r->mtdt = (renderable_mtdt) DEFAULT_RENDERABLE_MTDT;
+	return res;
+}
+
+
+
+renderable *renderable_modify(int r)
+{
+	if (r < 0) return NULL;
+	renderable *res = mp_get(&renderable_pool, r);
+	res->mtdt.dirty = 1;
+	return res;
 }
 
 
@@ -46,13 +60,16 @@ void renderable_cool(int r)
 
 void renderables_draw()
 {
-	SDL_FRect pos = (SDL_FRect) { 0, 0, 400, 400 };
 	for (int i = 0; i < renderable_pool.count; i++)
 	{
 		if (mp_mtdt(&renderable_pool, i)->deleted != 0) continue;
-		// TODO: draw sprites wherever.
-		renderable *inst = (renderable *) mp_get(&renderable_pool, i);
-		SDL_RenderTexture(renderer, inst->sprite.texture, &pos, &pos);
+		renderable *r = (renderable *) mp_get(&renderable_pool, i);
+		SDL_RenderTexture(
+				renderer,
+				r->sprite.texture,
+				(SDL_FRect *) &r->sprite.source,
+				(SDL_FRect *) &r->sprite.dest
+			);
 	}
 }
 
@@ -61,7 +78,8 @@ void renderables_draw()
 lucy_sprite lucy_new_sprite(lucy_texture texture)
 {
 	lucy_sprite res = mp_add(&sprite_pool);
-	derefp(res)->texture = derefx(texture)->sdl_texture;
+	sprite *p = derefp(res);
+	p->texture = derefx(texture)->sdl_texture;
 	return res;
 }
 
@@ -78,7 +96,7 @@ lucy_sprite lucy_copy_sprite(lucy_sprite original)
 
 void lucy_sprite_warm(lucy_sprite sprite)
 {
-	sprite_load_hot(sprite);
+	renderable_warm(sprite);
 }
 
 

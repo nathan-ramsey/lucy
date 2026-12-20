@@ -48,8 +48,6 @@ void lucy_destroy_sprite(lucy_sprite sprite);
 /*
  * Textures: a wrapper for SDL textures that allows for straightforward loading and
  * management by Lucy users.
- * Note: Textures are unloaded/reloaded by the engine automatically. Doing it manually
- * is not recommended for general use.
  */
 
 // Load a texture from an image file.
@@ -57,6 +55,22 @@ lucy_texture lucy_load_texture(const char *path);
 
 // Unloads a texture.
 void lucy_unload_texture(lucy_texture texture);
+
+
+
+/*
+ * lucy_spriterenderer: Standard, simple, and flexible graphics component that 
+ * draws a sprite to the screen.
+ */
+
+// Returns the component ID of lucy_spriterenderer.
+lucy_component_type lucy_spriterenderer();
+
+// Sets drawing source of the given actor's lucy_spriterenderer component.
+void lucy_spriterenderer_source(lucy_actor actor, lucy_rectangle source);
+
+// Sets drawing destination of the given actor's lucy_spriterender.
+void lucy_spriterenderer_dest(lucy_actor actor, lucy_rectangle dest);
 
 
 

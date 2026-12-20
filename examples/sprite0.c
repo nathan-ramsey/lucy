@@ -1,32 +1,50 @@
-#include <stdio.h>
 #include <lucy/core.h>
 #include <lucy/graphics.h>
 
 
 
-// A simple (and bad, LOL) sprite renderer component.
-void sr_start(lucy_component this)
+void dog_init(lucy_component this)
 {
-	lucy_texture txt = lucy_load_texture("assets/spaghetti.png");
-	lucy_sprite sprite = lucy_new_sprite(txt);
-	*((lucy_sprite *) lucy_storage(this)) = sprite;
-	lucy_sprite_warm(sprite);
+	// Set source and destination rects for drawing.
+	lucy_spriterenderer_source(
+			lucy_parent_actor(this),
+			(lucy_rectangle) {
+				0.0f,
+				0.0f,
+				400.0f,
+				400.0f
+			}
+		);
+	lucy_spriterenderer_dest(
+			lucy_parent_actor(this),
+			(lucy_rectangle) {
+				0.0f,
+				0.0f,
+				400.0f,
+				400.0f
+			}
+		);
 }
 
 
 
 int main()
 {
-	// Create a sprite renderer component.
-	lucy_component_type sr = lucy_register_component(&sr_start, NULL, NULL, sizeof(lucy_sprite));
-	// Add it to a new actor.
+	// Add a sprite renderer component to a new actor.
 	lucy_actor lucy = lucy_new_actor();
-	lucy_add_component(lucy, sr);
+	lucy_add_component(lucy, lucy_spriterenderer());
+
+	// Make a simple component that initializes the spriterenderer.
+	lucy_component_type dog = lucy_register_component(&dog_init, NULL, NULL, 0);
+	lucy_add_component(lucy, dog);
+
 	// Add Lucy to her house.
 	lucy_scene house = lucy_new_scene();
 	lucy_add_actor(house, lucy);
+
 	// Run the engine.
 	lucy_load_scene(house);
+
 	// We can now draw Lucy eating spaghetti.
 	lucy_start();
 

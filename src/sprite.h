@@ -19,6 +19,10 @@ typedef struct __sprite
 {
 	// Direct reference to the sprite's texture (avoid unnecessary aliasing).
 	SDL_Texture *texture;
+	// Slice of the image that is actually drawn.
+	lucy_rectangle source;
+	// Where the sprite is drawn on the screen.
+	lucy_rectangle dest;
 } sprite;
 
 // Pool of all sprites.
@@ -39,6 +43,9 @@ typedef struct __renderable_mtdt
 	uint8_t dirty : 1;
 } renderable_mtdt;
 
+// Default renderable metadata.
+#define DEFAULT_RENDERABLE_MTDT { 0 }
+
 // Renderable: optimized way to handle hot sprites.
 typedef struct __renderable
 {
@@ -50,13 +57,13 @@ typedef struct __renderable
 	renderable_mtdt mtdt;
 } renderable;
 
-// Pool of renderables.
-extern mempool renderable_pool;
-
 
 
 // Loads a sprite as a renderable, returns its index.
-int sprite_load_hot(lucy_sprite p);
+int renderable_warm(lucy_sprite p);
+
+// Gets a pointer to a renderable so it can be modified.
+renderable *renderable_modify(int r);
 
 // Unloads a sprite (makes it cold).
 void renderable_cool(int r);
