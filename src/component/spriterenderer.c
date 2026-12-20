@@ -35,14 +35,6 @@ static void start(lucy_component this)
 
 
 
-// Updates lucy_spriterenderer.
-static void update(lucy_component this)
-{
-	return;
-}
-
-
-
 // Cleans up lucy_spriterenderer.
 static void destroy(lucy_component this)
 {
@@ -59,7 +51,7 @@ lucy_component_type lucy_spriterenderer()
 	{
 		id = lucy_register_component(
 				&start,
-				&update,
+				NULL,
 				&destroy,
 				sizeof(struct __data)
 			);
