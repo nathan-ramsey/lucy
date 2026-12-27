@@ -3,14 +3,29 @@
 
 
 
+
+
 #include <math.h>
 #include <stdlib.h>
+
+
 
 
 
 /* 
  * Cartesian 2D vectors, and useful operations to go with them.
  */
+
+
+
+// Zero vector.
+#define lucy_vector2_ZERO ((lucy_vector2) { 0.0f, 0.0f })
+// Unit-X vector.
+#define lucy_vector2_X ((lucy_vector2) { 1.0f, 0.0f })
+// Unit-Y vector.
+#define lucy_vector2_Y ((lucy_vector2) { 0.0f, 1.0f })
+
+
 
 // Cartesian 2D vector.
 typedef struct __lucy_vector2
@@ -19,12 +34,7 @@ typedef struct __lucy_vector2
 	float y;
 } lucy_vector2;
 
-// Zero vector.
-#define lucy_vector2_ZERO ((lucy_vector2) { 0.0f, 0.0f })
-// Unit-X vector.
-#define lucy_vector2_X ((lucy_vector2) { 1.0f, 0.0f })
-// Unit-Y vector.
-#define lucy_vector2_Y ((lucy_vector2) { 0.0f, 1.0f })
+
 
 // Adds u and v.
 static inline lucy_vector2 lucy_vector2_add(lucy_vector2 u, lucy_vector2 v)
@@ -64,9 +74,13 @@ static inline lucy_vector2 lucy_vector2_normalize(lucy_vector2 u)
 
 
 
+
+
 /*
  * 2D rectangles: used for drawing textures!
  */
+
+
 
 // Rectangle.
 typedef struct __lucy_rectangle
@@ -76,6 +90,8 @@ typedef struct __lucy_rectangle
 	float width;
 	float height;
 } lucy_rectangle;
+
+
 
 // Shifts a lucy_rectangle by a lucy_vector2.
 static inline void lucy_rectangle_offset(lucy_rectangle *rect, lucy_vector2 u)
@@ -93,31 +109,37 @@ static inline void lucy_rectangle_scale(lucy_rectangle *rect, lucy_vector2 u)
 
 
 
+
+
 /*
  * All complex types in the Lucy engine are simply smart references to their internal
  * representation. This allows for high performance behind the scenes as well as easy
  * manipulation via Lucy's functions.
  */
 
+
+
+// Null values for each type.
+#define lucy_NULL_SCENE -1
+#define lucy_NULL_ACTOR -1
+#define lucy_NULL_COMPONENT_TYPE -1
+#define lucy_NULL_COMPONENT -1
+
+
+
 // Smart reference to a scene.
 typedef int lucy_scene;
-// Indicates no scene.
-#define lucy_NULL_SCENE -1
 
 // Smart reference to an actor.
 typedef int lucy_actor;
-// Indicates no actor.
-#define lucy_NULL_ACTOR -1
 
 // Component type: refers to a template used to construct new instances of components.
 typedef int lucy_component_type;
-// Indicates no component type.
-#define lucy_NULL_COMPONENT_TYPE -1
 
 // Smart reference to a component instance.
 typedef int lucy_component;
-// Indicates no component.
-#define lucy_NULL_COMPONENT -1
+
+
 
 
 
@@ -125,6 +147,8 @@ typedef int lucy_component;
  * Scenes: the game engine runs via these.
  * Each scene maintains a list of actors that will all interact with each other.
  */
+
+
 
 // Creates a new scene.
 lucy_scene lucy_new_scene();
@@ -143,11 +167,15 @@ void lucy_remove_actor(lucy_actor actor);
 
 
 
+
+
 /*
  * Actors: representation of a game object that can interact with other actors.
  * Actors' behaviors are controlled by a set of components that they maintain, which can be either
  * packaged with the engine or user-defined.
  */
+
+
 
 // Creates a new actor.
 lucy_actor lucy_new_actor();
@@ -169,6 +197,8 @@ lucy_scene lucy_parent_scene(lucy_actor actor);
 
 
 
+
+
 /*
  * Components: modular pieces of code that control actors' behavior and are updated/run
  * by the engine automatically.
@@ -179,6 +209,8 @@ lucy_scene lucy_parent_scene(lucy_actor actor);
  * user-defined functions: its start function runs when the instance is created, the update function
  * runs on each tick, and the destroy function runs when the instance is deleted.
  */
+
+
 
 // Registers a new component.
 lucy_component_type lucy_register_component(
@@ -196,11 +228,15 @@ lucy_actor lucy_parent_actor(lucy_component component);
 
 
 
+
+
 /*
  * The engine will load a scene and then run it. When started, the engine will run until
  * it is stopped by calling the appropriate function. The loaded scene can also be changed at
  * any point.
  */
+
+
 
 // Loads a scene into the engine.
 void lucy_load_scene(lucy_scene scene);
@@ -219,6 +255,8 @@ unsigned int lucy_fixed_update_freq();
 
 // Sets the game logic's update frequency (not recommended).
 void lucy_set_fixed_update_freq(unsigned int hz);
+
+
 
 
 

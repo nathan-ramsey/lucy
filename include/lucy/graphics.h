@@ -3,9 +3,12 @@
 
 
 
-#include <stdlib.h>
 
+
+#include <stdlib.h>
 #include <lucy/core.h>
+
+
 
 
 
@@ -15,21 +18,29 @@
  * from programmers using Lucy.
  */
 
+
+
+// Null values.
+#define lucy_NULL_SPRITE -1
+#define lucy_NULL_TEXTURE -1
+
+
+
 // Smart reference to a sprite.
 typedef int lucy_sprite;
-// Indicates no sprite.
-#define lucy_NULL_SPRITE -1
 
 // Smart references to a texture.
 typedef int lucy_texture;
-// Indicates no texture.
-#define lucy_NULL_TEXTURE -1
+
+
 
 
 
 /*
  * Sprites: a single graphics object that is drawn to the screen.
  */
+
+
 
 // Create a new sprite from a texture.
 lucy_sprite lucy_new_sprite(lucy_texture texture);
@@ -45,10 +56,14 @@ void lucy_destroy_sprite(lucy_sprite sprite);
 
 
 
+
+
 /*
  * Textures: a wrapper for SDL textures that allows for straightforward loading and
  * management by Lucy users.
  */
+
+
 
 // Load a texture from an image file.
 lucy_texture lucy_load_texture(const char *path);
@@ -58,10 +73,14 @@ void lucy_unload_texture(lucy_texture texture);
 
 
 
+
+
 /*
  * lucy_spriterenderer: Standard, simple, and flexible graphics component that 
  * draws a sprite to the screen.
  */
+
+
 
 // Returns the component ID of lucy_spriterenderer.
 lucy_component_type lucy_spriterenderer();
@@ -74,6 +93,8 @@ void lucy_spriterenderer_source(lucy_actor actor, lucy_rectangle source);
 
 // Sets drawing destination of the given actor's lucy_spriterender.
 void lucy_spriterenderer_dest(lucy_actor actor, lucy_rectangle dest);
+
+
 
 
 
