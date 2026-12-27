@@ -16,7 +16,7 @@
 
 
 // Scene internal representation.
-typedef struct scene
+typedef struct __scene
 {
 	// Array of all this scene's actors.
 	lucy_actor *actors;

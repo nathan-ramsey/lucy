@@ -24,7 +24,7 @@
  * Maintains a free list in order to efficiently allocate memory
  * without unnecessary calls to realloc.
  */
-typedef struct mempool
+typedef struct __mempool
 {
 	// Pointer to the memory block.
 	void *mem;

@@ -15,7 +15,7 @@
 
 
 // Internal representation for the engine's textures.
-typedef struct texture
+typedef struct __texture
 {
 	// Pointer to the SDL texture.
 	SDL_Texture *sdl_texture;

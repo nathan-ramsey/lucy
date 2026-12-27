@@ -22,7 +22,7 @@
 
 
 // Actor internal representation.
-typedef struct actor
+typedef struct __actor
 {
 	// List of all of this actor's components.
 	lucy_component components[MAX_CMPS];
