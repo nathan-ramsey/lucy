@@ -127,4 +127,20 @@ lucy_scene lucy_parent_scene(lucy_actor actor)
 {
 	if (actor == lucy_NULL_ACTOR) return lucy_NULL_SCENE;
 	return derefa(actor)->parent;
-}	
+}
+
+lucy_vector2 lucy_actor_get_position(lucy_actor actor)
+{
+	return derefa(actor)->position;
+}
+
+void lucy_actor_set_position(lucy_actor actor, lucy_vector2 pos)
+{
+	derefa(actor)->position = pos;
+}
+
+void lucy_actor_transform(lucy_actor actor, float m, lucy_vector2 b)
+{
+	lucy_vector2 pos = derefa(actor)->position;
+	derefa(actor)->position = lucy_vector2_add(lucy_vector2_scalar(pos, m), b);
+}

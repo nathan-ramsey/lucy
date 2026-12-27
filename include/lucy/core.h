@@ -195,6 +195,15 @@ lucy_component lucy_get_component(lucy_actor actor, lucy_component_type type);
 // Returns the parent scene of an actor.
 lucy_scene lucy_parent_scene(lucy_actor actor);
 
+// Returns an actor's position.
+lucy_vector2 lucy_actor_get_position(lucy_actor actor);
+
+// Sets an actor's position.
+void lucy_actor_set_position(lucy_actor actor, lucy_vector2 pos);
+
+// Transforms an actor's position: new position = old position * m + b.
+void lucy_actor_transform(lucy_actor actor, float m, lucy_vector2 b);
+
 
 
 
