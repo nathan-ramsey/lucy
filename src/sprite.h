@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 #include <lucy/core.h>
 #include <lucy/graphics.h>
+#include "actor.h"
 #include "mempool.h"
 
 
@@ -38,6 +39,8 @@ typedef struct __sprite
 	lucy_rectangle source;
 	// Where the sprite is drawn on the screen.
 	lucy_rectangle dest;
+	// Parent actor (provides origin for drawing the sprite).
+	lucy_actor parent;
 } sprite;
 
 // Renderable metadata.

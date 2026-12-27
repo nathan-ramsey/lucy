@@ -4,6 +4,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <lucy/core.h>
 #include <lucy/graphics.h>
+#include "actor.h"
 #include "graphics.h"
 #include "mempool.h"
 #include "sprite.h"
@@ -57,15 +58,25 @@ void renderable_cool(int r)
 
 void renderables_draw()
 {
+	lucy_rectangle source;
+	lucy_rectangle dest;
 	for (int i = 0; i < renderable_pool.count; i++)
 	{
 		if (mp_mtdt(&renderable_pool, i)->deleted != 0) continue;
 		renderable *r = (renderable *) mp_get(&renderable_pool, i);
+
+		source = r->sprite.source;
+		dest = r->sprite.dest;
+		if (r->sprite.parent != lucy_NULL_ACTOR)
+		{
+			lucy_rectangle_offset(&dest, derefa(r->sprite.parent)->position);
+		}
+
 		SDL_RenderTexture(
 				renderer,
 				r->sprite.texture,
-				(SDL_FRect *) &r->sprite.source,
-				(SDL_FRect *) &r->sprite.dest
+				(SDL_FRect *) &source,
+				(SDL_FRect *) &dest
 			);
 	}
 }
@@ -79,6 +90,7 @@ lucy_sprite lucy_new_sprite(lucy_texture texture)
 	lucy_sprite res = mp_add(&sprite_pool);
 	sprite *p = derefp(res);
 	p->texture = derefx(texture)->sdl_texture;
+	p->parent = lucy_NULL_ACTOR;
 	return res;
 }
 
@@ -89,9 +101,9 @@ lucy_sprite lucy_copy_sprite(lucy_sprite original)
 	return copy;
 }
 
-void lucy_sprite_warm(lucy_sprite sprite)
+void lucy_sprite_set_parent(lucy_sprite sprite, lucy_actor actor)
 {
-	renderable_warm(sprite);
+	derefp(sprite)->parent = actor;
 }
 
 void lucy_destroy_sprite(lucy_sprite sprite)

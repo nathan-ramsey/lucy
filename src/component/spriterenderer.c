@@ -1,13 +1,9 @@
 #include <lucy/core.h>
 #include <lucy/graphics.h>
-
 #include "../sprite.h"
 #include "../texture.h"
 
 
-
-// Component ID.
-lucy_component_type id = lucy_NULL_COMPONENT_TYPE;
 
 
 
@@ -24,6 +20,15 @@ struct __data
 
 
 
+
+
+// Component ID.
+lucy_component_type id = lucy_NULL_COMPONENT_TYPE;
+
+
+
+
+
 // Initializes lucy_spriterenderer.
 static void start(lucy_component this)
 {
@@ -33,8 +38,6 @@ static void start(lucy_component this)
 	data->renderable = -1;
 }
 
-
-
 // Cleans up lucy_spriterenderer.
 static void destroy(lucy_component this)
 {
@@ -42,6 +45,8 @@ static void destroy(lucy_component this)
 	renderable_cool(data->renderable);
 	lucy_destroy_sprite(data->sprite);
 }
+
+
 
 
 
@@ -59,8 +64,6 @@ lucy_component_type lucy_spriterenderer()
 	return id;
 }
 
-
-
 void lucy_spriterenderer_texture(lucy_actor actor, const char *filepath)
 {
 	lucy_component cmp = lucy_get_component(actor, id);
@@ -73,10 +76,10 @@ void lucy_spriterenderer_texture(lucy_actor actor, const char *filepath)
 	
 	lucy_texture t = lucy_load_texture(filepath);
 	data->sprite = lucy_new_sprite(t);
+	derefp(data->sprite)->parent = actor;
+
 	data->renderable = renderable_warm(data->sprite);
 }
-
-
 
 void lucy_spriterenderer_source(lucy_actor actor, lucy_rectangle source)
 {
@@ -88,8 +91,6 @@ void lucy_spriterenderer_source(lucy_actor actor, lucy_rectangle source)
 	renderable *r = renderable_modify(data->renderable);
 	r->sprite.source = source;
 }
-
-
 
 void lucy_spriterenderer_dest(lucy_actor actor, lucy_rectangle dest)
 {
