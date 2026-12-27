@@ -17,6 +17,8 @@
 // Internal representation for the engine's textures.
 typedef struct __texture
 {
+	// The filepath of the original image - used as an identifier.
+	char file[128];
 	// Pointer to the SDL texture.
 	SDL_Texture *sdl_texture;
 } texture;

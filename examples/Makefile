@@ -15,6 +15,10 @@ LD_LIBRARY_EXP = export LD_LIBRARY_PATH=$(LIB_PATH):$$LD_LIBRARY_PATH
 # Easy way to run or use GDB to debug the program while importing the Lucy library.
 run:
 	$(LD_LIBRARY_EXP) && ./example
+fpstest:
+	$(LD_LIBRARY_EXP) && mangohud --dlsym ./example
+perf:
+	$(LD_LIBRARY_EXP) && perf stat -d -d ./example
 debug:
 	$(LD_LIBRARY_EXP) && gdb ./example
 
@@ -27,6 +31,8 @@ sprite0:
 	gcc sprite0.c $(GCC_FLAGS) -o example
 sprite1:
 	gcc sprite1.c $(GCC_FLAGS) -o example
+stresstest0:
+	gcc stresstest0.c $(GCC_FLAGS) -o example
 
 # Remove the example binary.
 clean:
