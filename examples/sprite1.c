@@ -28,11 +28,17 @@ void dog_init(lucy_component this)
 		);
 }
 
-void dog_run(lucy_component this)
+void dog1_run(lucy_component this)
 {
 	// Make the picture move.
 	lucy_actor parent = lucy_parent_actor(this);
 	lucy_actor_transform(parent, 1.0f, lucy_vector2_X);
+}
+
+void dog2_run(lucy_component this)
+{
+	lucy_actor parent = lucy_parent_actor(this);
+	lucy_actor_transform(parent, 1.0f, lucy_vector2_Y);
 }
 
 
@@ -44,12 +50,18 @@ int main()
 	lucy_add_component(lucy, lucy_spriterenderer());
 
 	// Make a simple component that initializes the spriterenderer.
-	lucy_component_type dog = lucy_register_component(&dog_init, &dog_run, NULL, 0);
-	lucy_add_component(lucy, dog);
+	lucy_component_type dog1 = lucy_register_component(&dog_init, &dog1_run, NULL, 0);
+	lucy_add_component(lucy, dog1);
+
+	// Make a copy that behaves differently.
+	lucy_actor lucy_clone = lucy_copy_actor(lucy);
+	lucy_component_type dog2 = lucy_register_component(NULL, &dog2_run, NULL, 0);
+	lucy_add_component(lucy_clone, dog2);
 
 	// Add Lucy to her house.
 	lucy_scene house = lucy_new_scene();
 	lucy_add_actor(house, lucy);
+	lucy_add_actor(house, lucy_clone);
 
 	// Run the engine.
 	lucy_load_scene(house);

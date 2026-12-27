@@ -71,7 +71,7 @@ lucy_actor lucy_copy_actor(lucy_actor original)
 		if (derefa(original)->components[i] != lucy_NULL_COMPONENT)
 		{
 			lucy_component_type type = type_of_cmp(derefa(original)->components[i]);
-			derefa(copy)->components[i] = cmp_new_instance(type);
+			lucy_add_component(copy, type);
 		}
 	}
 	derefa(copy)->parent = derefa(original)->parent;
