@@ -19,6 +19,13 @@ typedef struct __lucy_vector2
 	float y;
 } lucy_vector2;
 
+// Zero vector.
+#define lucy_vector2_ZERO ((lucy_vector2) { 0.0f, 0.0f })
+// Unit-X vector.
+#define lucy_vector2_X ((lucy_vector2) { 1.0f, 0.0f })
+// Unit-Y vector.
+#define lucy_vector2_Y ((lucy_vector2) { 0.0f, 1.0f })
+
 // Adds u and v.
 static inline lucy_vector2 lucy_vector2_add(lucy_vector2 u, lucy_vector2 v)
 {

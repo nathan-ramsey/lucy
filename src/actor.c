@@ -47,6 +47,7 @@ static void init_actor(lucy_actor actor)
 	for (unsigned int j = 0; j < MAX_CMPS; j++)
 		derefa(actor)->components[j] = lucy_NULL_COMPONENT;
 	derefa(actor)->parent = lucy_NULL_SCENE;
+	derefa(actor)->position = lucy_vector2_ZERO;
 }
 
 
@@ -74,6 +75,7 @@ lucy_actor lucy_copy_actor(lucy_actor original)
 		}
 	}
 	derefa(copy)->parent = derefa(original)->parent;
+	derefa(copy)->position = derefa(original)->position;
 	
 	return copy;
 }
@@ -92,7 +94,6 @@ void lucy_add_component(lucy_actor actor, lucy_component_type type)
 			lucy_component cmp = cmp_new_instance(type);
 			derefc(cmp)->parent = actor;
 			derefa(actor)->components[i] = cmp;
-			// start_cmp(cmp);
 			return;
 		}
 	}

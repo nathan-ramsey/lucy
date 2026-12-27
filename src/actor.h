@@ -22,6 +22,9 @@ typedef struct actor
 	lucy_component components[MAX_CMPS];
 	// The scene that the actor is a part of.
 	lucy_scene parent;
+
+	// The actor's position.
+	lucy_vector2 position;
 } actor;
 
 // Pool of all actors.
