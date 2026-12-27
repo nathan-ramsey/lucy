@@ -3,17 +3,23 @@
 
 
 
+
+
 #include <stdbool.h>
-
 #include <lucy/core.h>
-
 #include "component.h"
 #include "mempool.h"
 
 
 
+
+
 // Max number of components that an actor can have.
 #define MAX_CMPS 32
+
+
+
+
 
 // Actor internal representation.
 typedef struct actor
@@ -27,14 +33,24 @@ typedef struct actor
 	lucy_vector2 position;
 } actor;
 
+
+
+
+
 // Pool of all actors.
 extern mempool actor_pool;
+
+
+
+
 
 // Dereferences a lucy_actor into a plain actor *.
 static inline actor *derefa(lucy_actor a)
 {
 	return (actor *) mp_get(&actor_pool, a);
 }
+
+
 
 
 
@@ -46,6 +62,8 @@ void update_actor(lucy_actor actor);
 
 // Destroys an actor.
 void destroy_actor(lucy_actor actor);
+
+
 
 
 

@@ -1,14 +1,31 @@
 #define _POSIX_C_SOURCE 199309L
 
+
+
+
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
-
 #include <lucy/core.h>
-
 #include "engine.h"
 #include "graphics.h"
 #include "scene.h"
+
+
+
+
+
+// Next scene to be loaded (makes the swapping process safe).
+static lucy_scene next_scene = lucy_NULL_SCENE;
+
+// Timespecs for measuring frame updates in nanoseconds.
+static struct timespec current_time, last_time;
+
+// Elapsed time since last game loop.
+static long elapsed;
+
+
 
 
 
@@ -22,9 +39,6 @@ bool engine_running = false;
 
 
 
-// Next scene to be loaded (makes the swapping process safe).
-static lucy_scene next_scene = lucy_NULL_SCENE;
-
 
 
 // Safely exits the game loop.
@@ -33,13 +47,6 @@ static void exit_game_loop()
 	// TODO: handle all cleanup
 	return;
 }
-
-
-
-// Timespecs for measuring frame updates in nanoseconds.
-static struct timespec current_time, last_time;
-// Elapsed time since last game loop.
-static long elapsed;
 
 // Main game loop.
 static void run_game_loop()
@@ -77,19 +84,17 @@ static void run_game_loop()
 
 
 
+
+
 void lucy_load_scene(lucy_scene scene)
 {
 	next_scene = scene;
 }
 
-
-
 lucy_scene lucy_current_scene()
 {
 	return current_scene;
 }
-
-
 
 void lucy_start()
 {
@@ -99,8 +104,6 @@ void lucy_start()
 	init_graphics();
 	run_game_loop();
 }
-
-
 
 void lucy_stop()
 {

@@ -3,15 +3,22 @@
 
 
 
+
+
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 
 
 
+
+
 // The game window.
 extern SDL_Window *window;
+
 // The renderer.
 extern SDL_Renderer *renderer;
+
+
 
 
 
@@ -20,6 +27,8 @@ void init_graphics();
 
 // One iteration of the graphics loop.
 void update_graphics();
+
+
 
 
 

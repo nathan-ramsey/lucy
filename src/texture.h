@@ -3,12 +3,14 @@
 
 
 
+
+
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
-
 #include <lucy/graphics.h>
-
 #include "mempool.h"
+
+
 
 
 
@@ -19,8 +21,16 @@ typedef struct texture
 	SDL_Texture *sdl_texture;
 } texture;
 
+
+
+
+
 // Pool of all textures.
 extern mempool texture_pool;
+
+
+
+
 
 // Dereferences a lucy_texture into a texture *.
 static inline texture *derefx(lucy_texture x)
@@ -32,6 +42,8 @@ static inline texture *derefx(lucy_texture x)
 
 // Loads an SDL texture.
 SDL_Texture *load_sdl_texture(const char *path);
+
+
 
 
 

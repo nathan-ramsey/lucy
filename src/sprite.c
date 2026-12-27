@@ -1,12 +1,9 @@
 #include <stdlib.h>
 #include <string.h>
-
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
-
 #include <lucy/core.h>
 #include <lucy/graphics.h>
-
 #include "graphics.h"
 #include "mempool.h"
 #include "sprite.h"
@@ -14,12 +11,18 @@
 
 
 
-mempool sprite_pool = MEMPOOL_INIT(sizeof(sprite));
-
 
 
 // Pool of renderables.
 static mempool renderable_pool = MEMPOOL_INIT(sizeof(renderable));
+
+
+
+
+
+mempool sprite_pool = MEMPOOL_INIT(sizeof(sprite));
+
+
 
 
 
@@ -33,8 +36,6 @@ int renderable_warm(lucy_sprite p)
 	return res;
 }
 
-
-
 renderable *renderable_modify(int r)
 {
 	if (r < 0) return NULL;
@@ -42,8 +43,6 @@ renderable *renderable_modify(int r)
 	res->mtdt.dirty = 1;
 	return res;
 }
-
-
 
 void renderable_cool(int r)
 {
@@ -55,8 +54,6 @@ void renderable_cool(int r)
 
 	mp_rm(&renderable_pool, r);
 }
-
-
 
 void renderables_draw()
 {
@@ -75,6 +72,8 @@ void renderables_draw()
 
 
 
+
+
 lucy_sprite lucy_new_sprite(lucy_texture texture)
 {
 	lucy_sprite res = mp_add(&sprite_pool);
@@ -83,8 +82,6 @@ lucy_sprite lucy_new_sprite(lucy_texture texture)
 	return res;
 }
 
-
-
 lucy_sprite lucy_copy_sprite(lucy_sprite original)
 {
 	lucy_sprite copy = mp_add(&sprite_pool);
@@ -92,14 +89,10 @@ lucy_sprite lucy_copy_sprite(lucy_sprite original)
 	return copy;
 }
 
-
-
 void lucy_sprite_warm(lucy_sprite sprite)
 {
 	renderable_warm(sprite);
 }
-
-
 
 void lucy_destroy_sprite(lucy_sprite sprite)
 {

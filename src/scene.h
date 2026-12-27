@@ -3,13 +3,15 @@
 
 
 
+
+
 #include <stdbool.h>
-
 #include <lucy/core.h>
-
 #include "actor.h"
 #include "component.h"
 #include "mempool.h"
+
+
 
 
 
@@ -25,8 +27,16 @@ typedef struct scene
 	bool has_started;
 } scene;
 
+
+
+
+
 // Pool of all scenes.
 extern mempool scene_pool;
+
+
+
+
 
 // Dereferences a lucy_scene into a plain scene *.
 static inline scene *derefs(lucy_scene s)
@@ -36,11 +46,15 @@ static inline scene *derefs(lucy_scene s)
 
 
 
+
+
 // Starts all of a scene's actors.
 void start_scene(lucy_scene scene);
 
 // Updates all of a scene's actors.
 void update_scene(lucy_scene scene);
+
+
 
 
 

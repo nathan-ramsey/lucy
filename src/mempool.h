@@ -3,7 +3,18 @@
 
 
 
+
+
 #include <stdlib.h>
+
+
+
+
+
+// Default initialization for memory pools.
+#define MEMPOOL_INIT(s) { NULL, s, 0, 0, -1, 0 }
+
+
 
 
 
@@ -11,7 +22,7 @@
  * Dynamically resizeable data structure that is designed to handle
  * many neighboring memory blocks with high spatial locality.
  * Maintains a free list in order to efficiently allocate memory
- * without unnecessary reallocation.
+ * without unnecessary calls to realloc.
  */
 typedef struct mempool
 {
@@ -36,8 +47,7 @@ typedef struct __mempool_mtdt
 	signed int next_free : 32;
 } mempool_mtdt;
 
-// Default initialization for memory pools.
-#define MEMPOOL_INIT(s) { NULL, s, 0, 0, -1, 0 }
+
 
 
 
@@ -55,6 +65,8 @@ static inline mempool_mtdt *mp_mtdt(mempool *m, int i)
 
 
 
+
+
 // Creates a new memory pool.
 mempool mp_new(size_t raw_block_size);
 
@@ -69,6 +81,8 @@ void mp_rm(mempool *m, int i);
 
 // Destroys a memory pool.
 void mp_free(mempool *m);
+
+
 
 
 

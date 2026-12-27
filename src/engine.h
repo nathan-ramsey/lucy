@@ -3,31 +3,41 @@
 
 
 
+
+
 #include <stdbool.h>
 #include <stdint.h>
-
 #include <lucy/core.h>
-
 #include "scene.h"
+
+
+
+
+
+// Default logic frequency is 30 Hz.
+#define DEFAULT_FIXED_UPDATE_FREQ 30
+
+// Default fixed update time is (30 Hz) * (1B ns / s).
+#define BILLION 1000000000
+#define DEFAULT_FIXED_UPDATE_TIME (BILLION / DEFAULT_FIXED_UPDATE_FREQ)
+
+
 
 
 
 // Fixed update frequency - the rate at which the engine's logic updates.
 extern unsigned int fixed_update_freq;
-// Default logic frequency is 30 Hz.
-#define DEFAULT_FIXED_UPDATE_FREQ 30
 
 // Fixed update time - the elapsed time in nanoseconds between each fixed update.
 extern long fixed_update_time;
-// Default fixed update time is (30 Hz) * (1B ns / s).
-#define BILLION 1000000000
-#define DEFAULT_FIXED_UPDATE_TIME (BILLION / DEFAULT_FIXED_UPDATE_FREQ)
 
 // Current scene loaded in the engine.
 extern lucy_scene current_scene;
 
 // Whether or not the engine is running.
 extern bool engine_running;
+
+
 
 
 

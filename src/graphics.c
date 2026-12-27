@@ -1,17 +1,19 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
-
 #include <lucy/core.h>
 #include <lucy/graphics.h>
-
 #include "graphics.h"
 #include "sprite.h"
+
+
 
 
 
 SDL_Renderer *renderer;
 
 SDL_Window *window;
+
+
 
 
 
@@ -35,8 +37,6 @@ void init_graphics()
 	}
 }
 
-
-
 void update_graphics()
 {
 	SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -55,5 +55,3 @@ void update_graphics()
 		}
 	}
 }
-	
-

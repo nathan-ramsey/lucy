@@ -1,43 +1,17 @@
 #include <stdbool.h>
 #include <stdlib.h>
-
 #include <lucy/core.h>
-
 #include "actor.h"
 #include "component.h"
 #include "mempool.h"
 
 
 
+
+
 mempool actor_pool = MEMPOOL_INIT(sizeof(actor));
 
 
-
-void start_actor(lucy_actor actor)
-{
-	for (unsigned int i = 0; i < MAX_CMPS; i++)
-		if (derefa(actor)->components[i] != lucy_NULL_COMPONENT)
-			start_cmp(derefa(actor)->components[i]);
-}
-
-
-
-void update_actor(lucy_actor actor)
-{
-	for (unsigned int i = 0; i < MAX_CMPS; i++)
-		if (derefa(actor)->components[i] != lucy_NULL_COMPONENT)
-			update_cmp(derefa(actor)->components[i]);
-}
-
-
-
-void destroy_actor(lucy_actor actor)
-{
-	for (unsigned int i = 0; i < MAX_CMPS; i++)
-		if (derefa(actor)->components[i] != lucy_NULL_COMPONENT)
-			destroy_cmp(derefa(actor)->components[i]);
-	mp_rm(&actor_pool, actor);
-}
 
 
 
@@ -52,14 +26,40 @@ static void init_actor(lucy_actor actor)
 
 
 
+
+
+void start_actor(lucy_actor actor)
+{
+	for (unsigned int i = 0; i < MAX_CMPS; i++)
+		if (derefa(actor)->components[i] != lucy_NULL_COMPONENT)
+			start_cmp(derefa(actor)->components[i]);
+}
+
+void update_actor(lucy_actor actor)
+{
+	for (unsigned int i = 0; i < MAX_CMPS; i++)
+		if (derefa(actor)->components[i] != lucy_NULL_COMPONENT)
+			update_cmp(derefa(actor)->components[i]);
+}
+
+void destroy_actor(lucy_actor actor)
+{
+	for (unsigned int i = 0; i < MAX_CMPS; i++)
+		if (derefa(actor)->components[i] != lucy_NULL_COMPONENT)
+			destroy_cmp(derefa(actor)->components[i]);
+	mp_rm(&actor_pool, actor);
+}
+
+
+
+
+
 lucy_actor lucy_new_actor()
 {
 	lucy_actor res = mp_add(&actor_pool);
 	init_actor(res);
 	return res;
 }
-
-
 
 lucy_actor lucy_copy_actor(lucy_actor original)
 {
@@ -80,8 +80,6 @@ lucy_actor lucy_copy_actor(lucy_actor original)
 	return copy;
 }
 
-
-
 void lucy_add_component(lucy_actor actor, lucy_component_type type)
 {
 	if (actor == lucy_NULL_ACTOR || type == lucy_NULL_COMPONENT_TYPE) return;
@@ -100,8 +98,6 @@ void lucy_add_component(lucy_actor actor, lucy_component_type type)
 	// TODO: throw an error if out of component slots.
 }
 
-
-
 void lucy_remove_component(lucy_actor actor, lucy_component_type type)
 {
 	if (actor == lucy_NULL_ACTOR || type == lucy_NULL_COMPONENT_TYPE) return;
@@ -117,8 +113,6 @@ void lucy_remove_component(lucy_actor actor, lucy_component_type type)
 	}
 }
 
-
-
 lucy_component lucy_get_component(lucy_actor actor, lucy_component_type type)
 {
 	if (actor == lucy_NULL_ACTOR || type == lucy_NULL_COMPONENT_TYPE) return lucy_NULL_COMPONENT;
@@ -128,8 +122,6 @@ lucy_component lucy_get_component(lucy_actor actor, lucy_component_type type)
 			return derefa(actor)->components[i];
 	return lucy_NULL_COMPONENT;
 }
-
-
 
 lucy_scene lucy_parent_scene(lucy_actor actor)
 {

@@ -1,8 +1,6 @@
 #include <stdbool.h>
 #include <stdlib.h>
-
 #include <lucy/core.h>
-
 #include "actor.h"
 #include "component.h"
 #include "mempool.h"
@@ -10,24 +8,11 @@
 
 
 
+
+
 mempool scene_pool = MEMPOOL_INIT(sizeof(scene));
 
 
-
-void start_scene(lucy_scene scene)
-{
-	derefs(scene)->has_started = true;
-	for (unsigned int i = 0; i < derefs(scene)->actors_used; i++)
-		start_actor(derefs(scene)->actors[i]);
-}
-
-
-
-void update_scene(lucy_scene scene)
-{
-	for (unsigned int i = 0; i < derefs(scene)->actors_used; i++)
-		update_actor(derefs(scene)->actors[i]);
-}
 
 
 
@@ -42,14 +27,31 @@ void init_scene(lucy_scene scene)
 
 
 
+
+
+void start_scene(lucy_scene scene)
+{
+	derefs(scene)->has_started = true;
+	for (unsigned int i = 0; i < derefs(scene)->actors_used; i++)
+		start_actor(derefs(scene)->actors[i]);
+}
+
+void update_scene(lucy_scene scene)
+{
+	for (unsigned int i = 0; i < derefs(scene)->actors_used; i++)
+		update_actor(derefs(scene)->actors[i]);
+}
+
+
+
+
+
 lucy_scene lucy_new_scene()
 {
 	lucy_scene res = mp_add(&scene_pool);
 	init_scene(res);
 	return res;
 }
-
-
 
 void lucy_destroy_scene(lucy_scene scene)
 {
@@ -62,8 +64,6 @@ void lucy_destroy_scene(lucy_scene scene)
 
 	mp_rm(&scene_pool, scene);
 }
-
-
 
 lucy_scene lucy_copy_scene(lucy_scene original)
 {
@@ -81,8 +81,6 @@ lucy_scene lucy_copy_scene(lucy_scene original)
 
 	return copy;
 }
-
-
 
 void lucy_add_actor(lucy_scene scene, lucy_actor actor)
 {
@@ -107,8 +105,6 @@ void lucy_add_actor(lucy_scene scene, lucy_actor actor)
 	if (derefs(scene)->has_started)
 		start_actor(actor);
 }
-
-
 
 void lucy_remove_actor(lucy_actor actor)
 {

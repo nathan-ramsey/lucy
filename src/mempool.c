@@ -1,7 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
-
 #include "mempool.h"
+
+
 
 
 
@@ -9,8 +10,6 @@ mempool mp_new(size_t raw_block_size)
 {
 	return (mempool) MEMPOOL_INIT(raw_block_size);
 }
-
-
 
 int mp_add(mempool *m)
 {
@@ -48,14 +47,10 @@ int mp_add(mempool *m)
 	return i;
 }
 
-
-
 void mp_put(mempool *m, void *src, int i)
 {
 	memcpy(mp_get(m, i), src, m->raw_block_size);
 }
-
-
 
 void mp_rm(mempool *m, int i)
 {
@@ -64,8 +59,6 @@ void mp_rm(mempool *m, int i)
 	mtdt->next_free = m->first_free;
 	m->first_free = i;
 }
-
-
 
 void mp_free(mempool *m)
 {

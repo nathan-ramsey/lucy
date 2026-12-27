@@ -3,14 +3,29 @@
 
 
 
+
+
 #include <stdint.h>
-
 #include <SDL3/SDL.h>
-
 #include <lucy/core.h>
 #include <lucy/graphics.h>
-
 #include "mempool.h"
+
+
+
+
+
+// Default renderable metadata.
+#define DEFAULT_RENDERABLE_MTDT { 0 }
+
+
+
+
+
+// Pool of all sprites.
+extern mempool sprite_pool;
+
+
 
 
 
@@ -25,26 +40,12 @@ typedef struct __sprite
 	lucy_rectangle dest;
 } sprite;
 
-// Pool of all sprites.
-extern mempool sprite_pool;
-
-// Dereferences a lucy_sprite into a sprite *.
-static inline sprite *derefp(lucy_sprite p)
-{
-	return (sprite *) mp_get(&sprite_pool, p);
-}
-
-
-
 // Renderable metadata.
 typedef struct __renderable_mtdt
 {
 	// Dirty -> needs to be written back when cold.
 	uint8_t dirty : 1;
 } renderable_mtdt;
-
-// Default renderable metadata.
-#define DEFAULT_RENDERABLE_MTDT { 0 }
 
 // Renderable: optimized way to handle hot sprites.
 typedef struct __renderable
@@ -59,6 +60,18 @@ typedef struct __renderable
 
 
 
+
+
+// Dereferences a lucy_sprite into a sprite *.
+static inline sprite *derefp(lucy_sprite p)
+{
+	return (sprite *) mp_get(&sprite_pool, p);
+}
+
+
+
+
+
 // Loads a sprite as a renderable, returns its index.
 int renderable_warm(lucy_sprite p);
 
@@ -68,10 +81,10 @@ renderable *renderable_modify(int r);
 // Unloads a sprite (makes it cold).
 void renderable_cool(int r);
 
-
-
 // Draw all renderables.
 void renderables_draw();
+
+
 
 
 
