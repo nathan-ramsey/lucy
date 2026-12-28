@@ -82,8 +82,8 @@ static inline bool mp_check(mempool *m, uint32_t i, uint32_t g)
 // Creates a new memory pool.
 mempool mp_new(size_t raw_block_size);
 
-// Reserves a new element and returns its index.
-int mp_add(mempool *m);
+// Reserves a new element, returns its index, and puts its generation in gen.
+int mp_add(mempool *m, uint32_t *gen);
 
 // Copies memory from the given location to the memory pool.
 void mp_put(mempool *m, void *src, uint32_t i);

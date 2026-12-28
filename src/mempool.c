@@ -11,7 +11,7 @@ mempool mp_new(size_t raw_block_size)
 	return (mempool) MEMPOOL_INIT(raw_block_size);
 }
 
-uint32_t mp_add(mempool *m)
+uint32_t mp_add(mempool *m, uint32_t *gen)
 {
 	uint32_t i;
 	mempool_mtdt *mtdt;
@@ -49,6 +49,7 @@ uint32_t mp_add(mempool *m)
 		*mtdt = (mempool_mtdt) { .del = 0, .gen = g, .nf_null = 1, .next_free = 0 };
 	}
 	
+	*gen = mtdt->gen;
 	return i;
 }
 
