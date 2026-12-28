@@ -31,21 +31,21 @@ static void init_actor(lucy_actor actor)
 void start_actor(lucy_actor actor)
 {
 	for (unsigned int i = 0; i < MAX_CMPS; i++)
-		if (derefa(actor)->components[i] > 0)
+		if (derefa(actor)->components[i] >= 0)
 			start_cmp(derefa(actor)->components[i]);
 }
 
 void update_actor(lucy_actor actor)
 {
 	for (unsigned int i = 0; i < MAX_CMPS; i++)
-		if (derefa(actor)->components[i] > 0)
+		if (derefa(actor)->components[i] >= 0)
 			update_cmp(derefa(actor)->components[i]);
 }
 
 void destroy_actor(lucy_actor actor)
 {
 	for (unsigned int i = 0; i < MAX_CMPS; i++)
-		if (derefa(actor)->components[i] > 0)
+		if (derefa(actor)->components[i] >= 0)
 			destroy_cmp(derefa(actor)->components[i]);
 	mp_rm(&actor_pool, actor);
 }

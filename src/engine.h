@@ -14,10 +14,10 @@
 
 
 
-// Default logic frequency is 30 Hz.
-#define DEFAULT_FIXED_UPDATE_FREQ 30
+// Default logic frequency is 60 Hz.
+#define DEFAULT_FIXED_UPDATE_FREQ 60
 
-// Default fixed update time is (30 Hz) * (1B ns / s).
+// Default fixed update time is (60 Hz) * (1B ns / s).
 #define BILLION 1000000000
 #define DEFAULT_FIXED_UPDATE_TIME (BILLION / DEFAULT_FIXED_UPDATE_FREQ)
 

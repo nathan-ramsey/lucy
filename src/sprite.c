@@ -57,6 +57,13 @@ void renderable_cool(int r)
 	mp_rm(&renderable_pool, r);
 }
 
+void renderables_flush()
+{
+	for (int i = 0; i < renderable_pool.count; i++)
+		if (mp_mtdt(&renderable_pool, i)->deleted == 0)
+			renderable_cool(i);
+}
+
 void renderables_draw()
 {
 	lucy_rectangle source;
@@ -94,6 +101,7 @@ void destroy_all_sprites()
 
 lucy_sprite lucy_new_sprite(lucy_texture texture)
 {
+	if (texture < 0) return lucy_NULL_SPRITE;
 	lucy_sprite res = mp_add(&sprite_pool);
 	sprite *p = derefp(res);
 	p->texture = derefx(texture)->sdl_texture;
@@ -103,6 +111,7 @@ lucy_sprite lucy_new_sprite(lucy_texture texture)
 
 lucy_sprite lucy_copy_sprite(lucy_sprite original)
 {
+	if (original < 0) return lucy_NULL_SPRITE;
 	lucy_sprite copy = mp_add(&sprite_pool);
 	mp_put(&sprite_pool, derefp(original), copy);
 	return copy;
@@ -110,10 +119,12 @@ lucy_sprite lucy_copy_sprite(lucy_sprite original)
 
 void lucy_sprite_set_parent(lucy_sprite sprite, lucy_actor actor)
 {
+	if (sprite < 0) return;
 	derefp(sprite)->parent = actor;
 }
 
 void lucy_destroy_sprite(lucy_sprite sprite)
 {
+	if (sprite < 0) return;
 	mp_rm(&sprite_pool, sprite);
 }

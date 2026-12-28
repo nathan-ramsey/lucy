@@ -84,6 +84,9 @@ renderable *renderable_modify(int r);
 // Unloads a sprite (makes it cold).
 void renderable_cool(int r);
 
+// Cools all renderables.
+void renderables_flush();
+
 // Draw all renderables.
 void renderables_draw();
 

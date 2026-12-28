@@ -16,11 +16,11 @@ SDL_PKGCONFIG = `pkg-config --cflags --libs sdl3 sdl3-image`
 TARGET = $(LIB_PATH)/lucy.so
 
 # GCC options.
-COMPILE_OPT = -c -g -fPIC -O0 -Wall -Wextra -pedantic -std=c99 -MMD -MP
-LINK_OPT = -shared
+SANITIZE = -fsanitize=address,leak,undefined
+COMPILE_OPT = -c -g -fPIC -O0 -Wall -Wextra -pedantic -std=c99 -MMD -MP $(SANITIZE)
+LINK_OPT = -shared $(SANITIZE)
 GCC_INCL = -I$(INCLUDE_PATH)
 GCC_LINK = -L$(LIB_PATH)
-SANITIZE = -fsanitize=address,leak,undefined
 
 
 
@@ -39,18 +39,19 @@ DEPS = $(OBJ_C:.o=.d)
 debug: $(TARGET)
 release: $(TARGET)
 release: COMPILE_OPT = -c -fPIC -O2 -std=c99 -MMD -MP
+release: LINK_OPT = -shared
 
 
 
 # Linking step.
 $(TARGET): $(OBJ_C)
 	@mkdir -p $(LIB_PATH)
-	gcc $^ -o $@ $(SANITIZE) $(LINK_OPT) $(SDL_PKGCONFIG)
+	gcc $^ -o $@ $(LINK_OPT) $(SDL_PKGCONFIG)
 
 # Compilation step.
 $(OBJ_PATH)/%.o: $(SRC_PATH)/%.c
 	@mkdir -p $(OBJ_PATH) $(OBJ_PATH)/component
-	gcc $(COMPILE_OPT) $(SANITIZE) $(GCC_INCL) $(SDL_INCL) $< -o $@ 
+	gcc $(COMPILE_OPT) $(GCC_INCL) $(SDL_INCL) $< -o $@ 
 
 
 

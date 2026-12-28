@@ -67,6 +67,7 @@ static void run_game_loop()
 		{
 			current_scene = next_scene;
 			next_scene = lucy_NULL_SCENE;
+			renderables_flush();
 			start_scene(current_scene);
 			continue;
 		}
