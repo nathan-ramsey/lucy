@@ -87,6 +87,9 @@ void renderable_cool(int r);
 // Draw all renderables.
 void renderables_draw();
 
+// Frees all sprite- and renderable-used memory.
+void destroy_all_sprites();
+
 
 
 

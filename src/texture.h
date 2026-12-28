@@ -47,6 +47,9 @@ static inline texture *derefx(lucy_texture x)
 // Loads an SDL texture.
 SDL_Texture *load_sdl_texture(const char *path);
 
+// Frees all texture memory.
+void destroy_all_textures();
+
 
 
 

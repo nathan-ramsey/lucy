@@ -74,9 +74,6 @@ static inline lucy_component_type type_of_cmp(lucy_component cmp)
 
 
 
-// Frees all component-used memory.
-void component_free_all();
-
 // Initializes a component.
 void start_cmp(lucy_component cmp);
 

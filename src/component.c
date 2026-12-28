@@ -20,7 +20,10 @@ static void init_cmp_inst(lucy_component cmp, lucy_component_type type)
 {
 	derefc(cmp)->type = type;
 	derefc(cmp)->parent = lucy_NULL_ACTOR;
-	derefc(cmp)->storage = malloc(dereft(type)->strg_size);
+	if (dereft(type)->strg_size > 0)
+		derefc(cmp)->storage = malloc(dereft(type)->strg_size);
+	else
+		derefc(cmp)->storage = NULL;
 }
 
 // Initializes a component template.
@@ -41,12 +44,6 @@ static void init_cmp_tmp(
 
 
 
-
-void component_free_all()
-{
-	mp_free(&cmp_tmp_pool);
-	mp_free(&component_pool);
-}
 
 void start_cmp(lucy_component cmp)
 {

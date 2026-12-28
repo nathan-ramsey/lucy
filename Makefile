@@ -20,6 +20,7 @@ COMPILE_OPT = -c -g -fPIC -O0 -Wall -Wextra -pedantic -std=c99 -MMD -MP
 LINK_OPT = -shared
 GCC_INCL = -I$(INCLUDE_PATH)
 GCC_LINK = -L$(LIB_PATH)
+SANITIZE = -fsanitize=address,leak,undefined
 
 
 
@@ -44,12 +45,12 @@ release: COMPILE_OPT = -c -fPIC -O2 -std=c99 -MMD -MP
 # Linking step.
 $(TARGET): $(OBJ_C)
 	@mkdir -p $(LIB_PATH)
-	gcc $^ -o $@ $(LINK_OPT) $(SDL_PKGCONFIG)
+	gcc $^ -o $@ $(SANITIZE) $(LINK_OPT) $(SDL_PKGCONFIG)
 
 # Compilation step.
 $(OBJ_PATH)/%.o: $(SRC_PATH)/%.c
 	@mkdir -p $(OBJ_PATH) $(OBJ_PATH)/component
-	gcc $(COMPILE_OPT) $(GCC_INCL) $(SDL_INCL) $< -o $@ 
+	gcc $(COMPILE_OPT) $(SANITIZE) $(GCC_INCL) $(SDL_INCL) $< -o $@ 
 
 
 

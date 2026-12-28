@@ -54,6 +54,9 @@ void start_scene(lucy_scene scene);
 // Updates all of a scene's actors.
 void update_scene(lucy_scene scene);
 
+// Destroys all scenes.
+void destroy_all_scenes();
+
 
 
 

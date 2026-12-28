@@ -81,6 +81,12 @@ void renderables_draw()
 	}
 }
 
+void destroy_all_sprites()
+{
+	mp_free(&renderable_pool);
+	mp_free(&sprite_pool);
+}
+
 
 
 

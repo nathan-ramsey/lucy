@@ -8,7 +8,7 @@ SDL_PATH = /usr/local/include
 SDL_PKGCONFIG = `pkg-config --cflags --libs sdl3 sdl3-image`
 
 # Compiler flags.
-GCC_FLAGS = -O0 -g -I$(INCLUDE_PATH) -L$(LIB_PATH) -l:$(SO_NAME) $(SDL_PKGCONFIG)
+GCC_FLAGS = -O0 -g -fsanitize=address,leak,undefined -I$(INCLUDE_PATH) -L$(LIB_PATH) -l:$(SO_NAME) $(SDL_PKGCONFIG)
 
 LD_LIBRARY_EXP = export LD_LIBRARY_PATH=$(LIB_PATH):$$LD_LIBRARY_PATH
 

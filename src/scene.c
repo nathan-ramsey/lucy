@@ -42,6 +42,15 @@ void update_scene(lucy_scene scene)
 		update_actor(derefs(scene)->actors[i]);
 }
 
+void destroy_all_scenes()
+{
+	for (lucy_scene i = 0; i < scene_pool.count; i++)
+		if (mp_mtdt(&scene_pool, i)->deleted == 0)
+			lucy_destroy_scene(i);
+
+	mp_free(&scene_pool);
+}
+
 
 
 
@@ -119,7 +128,7 @@ void lucy_remove_actor(lucy_actor actor)
 		if (derefs(scene)->actors[i] == actor) break;
 	if (i == derefs(scene)->actors_used) return;
 
-	destroy_actor(derefs(scene)->actors[i]);
+	derefa(derefs(scene)->actors[i])->parent = lucy_NULL_SCENE;
 
 	if (i < derefs(scene)->actors_used - 1)
 	{

@@ -8,9 +8,13 @@
 #include <stdint.h>
 #include <time.h>
 #include <lucy/core.h>
+#include "actor.h"
+#include "component.h"
 #include "engine.h"
 #include "graphics.h"
 #include "scene.h"
+#include "sprite.h"
+#include "texture.h"
 
 
 
@@ -44,8 +48,11 @@ bool engine_running = false;
 // Safely exits the game loop.
 static void exit_game_loop()
 {
-	// TODO: handle all cleanup
-	return;
+	destroy_all_scenes();
+	destroy_all_actors();
+
+	destroy_all_sprites();
+	destroy_all_textures();
 }
 
 // Main game loop.
@@ -54,11 +61,7 @@ static void run_game_loop()
 	clock_gettime(CLOCK_MONOTONIC, &last_time);
 	while (true)
 	{
-		if (!engine_running)
-		{
-			exit_game_loop();
-			break;
-		}
+		if (!engine_running) break;
 
 		if (next_scene != lucy_NULL_SCENE)
 		{
@@ -80,6 +83,8 @@ static void run_game_loop()
 			}
 		}
 	}
+
+	exit_game_loop();
 }
 
 

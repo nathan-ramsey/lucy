@@ -61,7 +61,6 @@ static int mem_hops = 32;
 // Set things up.
 void dog_init(lucy_component this)
 {
-	chain = sattolo(64);
 	srand((unsigned int) time(NULL));
 
 	// Set the spriterenderer's texture.
@@ -103,6 +102,8 @@ void dog_work(lucy_component this)
 
 int main()
 {
+	chain = sattolo(64);
+
 	// Add a sprite renderer component to a new actor.
 	lucy_actor dog = lucy_new_actor();
 	lucy_add_component(dog, lucy_spriterenderer());
@@ -124,6 +125,8 @@ int main()
 
 	// How will it run? Only one way to find out!
 	lucy_start();
+
+	free(chain);
 
 	return 0;
 }

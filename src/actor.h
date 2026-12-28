@@ -63,6 +63,9 @@ void update_actor(lucy_actor actor);
 // Destroys an actor.
 void destroy_actor(lucy_actor actor);
 
+// Destroys all actors and frees the mempool.
+void destroy_all_actors();
+
 
 
 
