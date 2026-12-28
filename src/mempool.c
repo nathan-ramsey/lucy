@@ -35,7 +35,7 @@ uint32_t mp_add(mempool *m)
 		m->count++;
 
 		mtdt = mp_mtdt(m, i);
-		*mtdt = (mempool_mtdt) { del = 0, gen = 0, nf_null = 1, next_free = 0 };
+		*mtdt = (mempool_mtdt) { .del = 0, .gen = 0, .nf_null = 1, .next_free = 0 };
 	}
 	else
 	{
@@ -46,7 +46,7 @@ uint32_t mp_add(mempool *m)
 		m->first_free = mtdt->next_free;
 		
 		uint32_t g = mtdt->gen + 1;
-		*mtdt = (mempool_mtdt) { del = 0, gen = g, nf_null = 1, next_free = 0 };
+		*mtdt = (mempool_mtdt) { .del = 0, .gen = g, .nf_null = 1, .next_free = 0 };
 	}
 	
 	return i;
