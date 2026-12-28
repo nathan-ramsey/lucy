@@ -47,6 +47,7 @@ renderable *renderable_modify(int r)
 
 void renderable_cool(int r)
 {
+	if (r < 0) return;
 	renderable *inst = (renderable *) mp_get(&renderable_pool, r);
 	if (inst->mtdt.dirty)
 	{

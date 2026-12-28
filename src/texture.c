@@ -29,7 +29,8 @@ SDL_Texture *load_sdl_texture(const char *path)
 	{
 		// Throw an error
 	}
-
+	
+	SDL_DestroySurface(surface);
 	return texture;
 }
 
