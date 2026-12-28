@@ -6,6 +6,7 @@
 
 
 #include <math.h>
+#include <stdint.h>
 #include <stdlib.h>
 
 
@@ -119,25 +120,37 @@ static inline void lucy_rectangle_scale(lucy_rectangle *rect, lucy_vector2 u)
 
 
 
-// Null values for each type.
-#define lucy_NULL_SCENE -1
-#define lucy_NULL_ACTOR -1
-#define lucy_NULL_COMPONENT_TYPE -1
-#define lucy_NULL_COMPONENT -1
-
-
-
 // Smart reference to a scene.
-typedef int lucy_scene;
+typedef struct __lucy_scene
+{
+	uint32_t null : 1;
+	uint32_t generation : 11;
+	uint32_t index : 20;
+} lucy_scene;
 
 // Smart reference to an actor.
-typedef int lucy_actor;
+typedef struct __lucy_actor
+{
+	uint32_t null : 1;
+	uint32_t generation : 11;
+	uint32_t index : 20;
+} lucy_actor;
 
 // Component type: refers to a template used to construct new instances of components.
-typedef int lucy_component_type;
+typedef struct __lucy_component_type
+{
+	uint32_t null : 1;
+	uint32_t generation : 11;
+	uint32_t index : 20;
+} lucy_component_type;
 
 // Smart reference to a component instance.
-typedef int lucy_component;
+typedef struct __lucy_component
+{
+	uint32_t null : 1;
+	uint32_t generation : 11;
+	uint32_t index : 20;
+} lucy_component;
 
 
 
@@ -182,6 +195,9 @@ lucy_actor lucy_new_actor();
 
 // Makes a copy of an actor.
 lucy_actor lucy_copy_actor(lucy_actor original);
+
+// Destroys an actor.
+void lucy_destroy_actor(lucy_actor actor);
 
 // Adds a new instance of a component to an actor.
 void lucy_add_component(lucy_actor actor, lucy_component_type type);
@@ -254,7 +270,7 @@ void lucy_load_scene(lucy_scene scene);
 lucy_scene lucy_current_scene();
 
 // Starts the engine.
-void lucy_start();
+void lucy_run();
 
 // Stops the engine.
 void lucy_stop();
