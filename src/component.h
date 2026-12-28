@@ -35,6 +35,8 @@ typedef struct __component
 	lucy_actor parent;
 	// Pointer to the storage block.
 	void *storage;
+	// True if the component has been initialized.
+	bool started;
 } component;
 
 
