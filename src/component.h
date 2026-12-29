@@ -57,7 +57,7 @@ extern mempool component_pool;
 static inline cmp_tmp *dereft(lucy_component_type t)
 {
 	if (!t.null && mp_check(&cmp_tmp_pool, t.index, t.generation))
-		return (cmp_tmp *) mp_get(&cmp_tmp_pool, t)
+		return (cmp_tmp *) mp_get(&cmp_tmp_pool, t.index);
 	else
 		return NULL;
 	// TODO: throw an error if check fails
@@ -67,16 +67,20 @@ static inline cmp_tmp *dereft(lucy_component_type t)
 static inline component *derefc(lucy_component c)
 {
 	if (!c.null && mp_check(&component_pool, c.index, c.generation))
-		return (component *) mp_get(&component_pool, c);
+		return (component *) mp_get(&component_pool, c.index);
 	else
 		return NULL;
 	// TODO: throw an error if check fails
 }
 
 // Gets a component's type.
-static inline lucy_component_type type_of_cmp(lucy_component cmp)
+static inline lucy_component_type type_of_cmp(lucy_component c)
 {
-	return derefc(cmp)->type;
+	if (!c.null && mp_check(&component_pool, c.index, c.generation))
+		return derefc(c)->type;
+	else
+		return (lucy_component_type) { .null = 1 };
+	// TODO: throw an error if check fails
 }
 
 

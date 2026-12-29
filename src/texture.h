@@ -38,7 +38,7 @@ extern mempool texture_pool;
 static inline texture *derefx(lucy_texture x)
 {
 	if (!x.null && mp_check(&texture_pool, x.index, x.generation))
-		return (texture *) mp_get(&texture_pool, x);
+		return (texture *) mp_get(&texture_pool, x.index);
 	else
 		return NULL;
 	// TODO: throw an error when check fails

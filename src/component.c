@@ -16,16 +16,16 @@ mempool component_pool = MEMPOOL_INIT(sizeof(component));
 
 
 // Initializes a component instance.
-static void init_cmp_inst(lucy_component cmp, lucy_component_type type)
+static void init_cmp_inst(lucy_component c, lucy_component_type t)
 {
-	component *_cmp = derefc(_cmp);
-	cmp_tmp *_type = dereft(_type);
+	component *_c = derefc(c);
+	cmp_tmp *_t = dereft(t);
 
 	void *s = NULL;
-	if (_type->strg_size > 0)
-		s = malloc(_type->strg_size);
-	*_cmp = (component) {
-		.type = type,
+	if (_t->strg_size > 0)
+		s = malloc(_t->strg_size);
+	*_c = (component) {
+		.type = t,
 		.parent = (lucy_actor) { .null = 1 },
 		.storage = s,
 		.started = false
@@ -34,20 +34,20 @@ static void init_cmp_inst(lucy_component cmp, lucy_component_type type)
 
 // Initializes a component template.
 static void init_cmp_tmp(
-		lucy_component_type type,
+		lucy_component_type t,
 		void (*start)(lucy_component),
 		void (*update)(lucy_component),
 		void (*destroy)(lucy_component),
 		size_t strg_size
 	)
 {
-	cmp_tmp *_type = dereft(type);
-	*_type = (cmp_tmp) {
+	cmp_tmp *_t = dereft(t);
+	*_t = (cmp_tmp) {
 		.start = start,
 		.update = update,
 		.destroy = destroy,
 		.strg_size = strg_size,
-		.type = type
+		.type = t
 	};
 }
 
@@ -55,40 +55,48 @@ static void init_cmp_tmp(
 
 
 
-void start_cmp(lucy_component cmp)
+void start_cmp(lucy_component c)
 {
-	component *_cmp = derefc(cmp);
-	cmp_tmp *_type = dereft(_cmp->type);
-	if (_type->start == NULL) return;
-	_type->start(cmp);
-	_cmp->started = true;
+	if (c.null) return;
+
+	component *_c = derefc(c);
+	cmp_tmp *_t = dereft(_c->type);
+	if (_t->start == NULL) return;
+	_t->start(c);
+	_c->started = true;
 }
 
-void update_cmp(lucy_component cmp)
+void update_cmp(lucy_component c)
 {
-	component *_cmp = derefc(cmp);
-	cmp_tmp *_type = dereft(_cmp->type);
-	if (!_cmp->started || _type->update == NULL) return;
-	_type->update(cmp);
+	if (c.null) return;
+
+	component *_c = derefc(c);
+	cmp_tmp *_t = dereft(_c->type);
+	if (!_c->started || _t->update == NULL) return;
+	_t->update(c);
 }
 
-void destroy_cmp(lucy_component cmp)
+void destroy_cmp(lucy_component c)
 {
-	component *_cmp = derefc(cmp);
-	cmp_tmp *_type = dereft(_cmp->type);
-	if (!_cmp->started || _type->destroy == NULL) return;
+	if (c.null) return;
 
-	_type->destroy(cmp);
-	free(_cmp->storage);
-	mp_rm(&component_pool, cmp);
+	component *_c = derefc(c);
+	cmp_tmp *_t = dereft(_c->type);
+	if (!_c->started || _t->destroy == NULL) return;
+
+	_t->destroy(c);
+	free(_c->storage);
+	mp_rm(&component_pool, c.index);
 }
 
-lucy_component cmp_new_instance(lucy_component_type type)
+lucy_component cmp_new_instance(lucy_component_type t)
 {
-	if (type.null) return (lucy_component) { .null = 1 };
-
-	lucy_component res = mp_add(&component_pool);
-	init_cmp_inst(res, type);
+	if (t.null) return (lucy_component) { .null = 1 };
+	
+	uint32_t g;
+	uint32_t i = mp_add(&component_pool, &g);
+	lucy_component res = (lucy_component) { .null = 0, .generation = g, .index = i };
+	init_cmp_inst(res, t);
 	return res;
 }
 
@@ -103,21 +111,19 @@ lucy_component_type lucy_register_component(
 		size_t storage_size
 	)
 {
-	lucy_component_type res = (lucy_component_type) {
-		.null = 0,
-		.generation = 0,
-		.index = mp_add(&cmp_tmp_pool)
-	};
+	uint32_t g;
+	uint32_t i = mp_add(&cmp_tmp_pool, &g);
+	lucy_component_type res = (lucy_component_type) { .null = 0, .generation = 0, .index = i };
 	init_cmp_tmp(res, start, update, destroy, storage_size);
 	return res;
 }
 
-void *lucy_storage(lucy_component component)
+void *lucy_storage(lucy_component c)
 {
-	return derefc(component)->storage;
+	return derefc(c)->storage;
 }
 
-lucy_actor lucy_parent_actor(lucy_component component)
+lucy_actor lucy_parent_actor(lucy_component c)
 {
-	return derefc(component)->parent;
+	return derefc(c)->parent;
 }

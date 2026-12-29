@@ -38,7 +38,11 @@ extern mempool scene_pool;
 // Dereferences a lucy_scene into a plain scene *.
 static inline scene *derefs(lucy_scene s)
 {
-	return (scene *) mp_get(&scene_pool, s);
+	if (!s.null && mp_check(&scene_pool, s.index, s.generation))
+		return (scene *) mp_get(&scene_pool, s.index);
+	else
+		return NULL;
+	// TODO: throw an error when check fails
 }
 
 

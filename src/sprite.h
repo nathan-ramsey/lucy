@@ -58,7 +58,7 @@ typedef struct __renderable
 static inline sprite *derefp(lucy_sprite p)
 {
 	if (!p.null && mp_check(&sprite_pool, p.index, p.generation))
-		return (sprite *) mp_get(&sprite_pool, p);
+		return (sprite *) mp_get(&sprite_pool, p.index);
 	else
 		return NULL;
 }

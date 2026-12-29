@@ -31,7 +31,7 @@ mempool sprite_pool = MEMPOOL_INIT(sizeof(sprite));
 // Helper function to initialize a sprite.
 static void init_sprite(lucy_sprite p, lucy_texture x)
 {
-	*derefp(p) = (lucy_sprite) {
+	*derefp(p) = (sprite) {
 		.texture = x,
 		.sdl_texture = derefx(x)->sdl_texture,
 		.source = (lucy_rectangle) { 0.0f, 0.0f, 64.0f, 64.0f },
@@ -97,7 +97,7 @@ void renderables_draw()
 
 		SDL_RenderTexture(
 				renderer,
-				r->sprite.texture,
+				r->sprite.sdl_texture,
 				(SDL_FRect *) &source,
 				(SDL_FRect *) &dest
 			);
@@ -114,15 +114,15 @@ void destroy_all_sprites()
 
 
 
-lucy_sprite lucy_new_sprite(lucy_texture texture)
+lucy_sprite lucy_new_sprite(lucy_texture x)
 {
-	if (texture.null) return (lucy_sprite) { .null = 1 };
+	if (x.null) return (lucy_sprite) { .null = 1 };
 
 	uint32_t g;
 	uint32_t i = mp_add(&sprite_pool, &g);
 	lucy_sprite res = (lucy_sprite) { .null = 0, .generation = g, .index = i };
-	init_sprite(res, texture);
-
+	init_sprite(res, x);
+	return res;
 }
 
 lucy_sprite lucy_copy_sprite(lucy_sprite original)
@@ -139,16 +139,16 @@ lucy_sprite lucy_copy_sprite(lucy_sprite original)
 	return copy;
 }
 
-void lucy_sprite_set_parent(lucy_sprite sprite, lucy_actor actor)
+void lucy_sprite_set_parent(lucy_sprite p, lucy_actor a)
 {
-	if (sprite.null) return;
+	if (p.null) return;
 
-	derefp(sprite)->parent = actor;
+	derefp(p)->parent = a;
 }
 
-void lucy_destroy_sprite(lucy_sprite sprite)
+void lucy_destroy_sprite(lucy_sprite p)
 {
-	if (sprite.null) return;
+	if (p.null) return;
 
-	mp_rm(&sprite_pool, sprite.index);
+	mp_rm(&sprite_pool, p.index);
 }

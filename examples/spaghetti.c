@@ -87,14 +87,14 @@ int main()
 	// when we tell it where to find our texture.
 
 	// Now, we need to make dog a member of our scene.
-	lucy_add_actor(doghouse, dog);
+	lucy_attach_actor(doghouse, dog);
 	// This gives doghouse ownership of dog; when doghouse is destroyed, dog will be
-	// destroyed too. However, we may revoke this ownership by calling lucy_remove_actor(),
+	// destroyed too. However, we may revoke this ownership by calling lucy_detatch_actor(),
 	// in case we want to reuse the same actor across scenes.
 	
 	// Only a few things left to do: we load the scene and tell the engine to begin!
 	lucy_load_scene(doghouse);
-	lucy_start();
+	lucy_run();
 
 	// When lucy_start() returns, we know that unless we explicitly allocated memory in the
 	// game loop that wasn't freed, all memory has been cleaned up.

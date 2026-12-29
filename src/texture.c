@@ -21,15 +21,19 @@ lucy_texture lucy_load_texture(const char *path)
 	for (uint32_t i = 0; i < texture_pool.count; i++)
 		if (!mp_mtdt(&texture_pool, i)->del)
 		{
-			lucy_texture texture = *((lucy_texture *) mp_get(&texture_pool, i));
-			if (!texture.null)
-				if (strcmp(derefx(texture)->file, path) == 0)
-					return texture;
+			lucy_texture x = *((lucy_texture *) mp_get(&texture_pool, i));
+			if (!x.null)
+				if (strcmp(derefx(x)->file, path) == 0)
+					return x;
 		}
 
-	lucy_texture res = (lucy_texture) { .sdl_texture = load_sdl_texture(path) };
-	strcpy(res.file, path);
-	return res;
+	uint32_t g;
+	uint32_t i = mp_add(&texture_pool, &g);
+	lucy_texture x = (lucy_texture) { .null = 0, .generation = g, .index = i };
+	texture *_x = derefx(x);
+	_x->sdl_texture = load_sdl_texture(path);
+	strcpy(_x->file, path);
+	return x;
 }
 
 

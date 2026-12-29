@@ -7,15 +7,22 @@
 
 
 
+// Default component type.
+#define DEFAULT_ID { .null = 1, .generation = 0, .index = 0 }
+
+
+
+
+
 // lucy_spriterenderer data struct.
-struct __data
+struct _data
 {
 	// Handle to the texture.
 	lucy_texture texture;
 	// Handle to the sprite.
 	lucy_sprite sprite;
 	// Handle to the renderable.
-	int renderable;
+	int32_t renderable;
 };
 
 
@@ -23,7 +30,7 @@ struct __data
 
 
 // Component ID.
-lucy_component_type id = lucy_NULL_COMPONENT_TYPE;
+static lucy_component_type id = DEFAULT_ID;
 
 
 
@@ -32,17 +39,18 @@ lucy_component_type id = lucy_NULL_COMPONENT_TYPE;
 // Initializes lucy_spriterenderer.
 static void start(lucy_component this)
 {
-	struct __data *data = (struct __data *) lucy_storage(this);
-	data->texture = lucy_NULL_TEXTURE;
-	data->sprite = lucy_NULL_SPRITE;
+	struct _data *data = (struct _data *) lucy_storage(this);
+	data->texture = (lucy_texture) { .null = 1 };
+	data->sprite = (lucy_sprite) { .null = 1 };
 	data->renderable = -1;
 }
 
 // Cleans up lucy_spriterenderer.
 static void destroy(lucy_component this)
 {
-	struct __data *data = (struct __data *) lucy_storage(this);
-	renderable_cool(data->renderable);
+	struct _data *data = (struct _data *) lucy_storage(this);
+	if (data->renderable >= 0)
+		renderable_cool(data->renderable);
 	lucy_destroy_sprite(data->sprite);
 }
 
@@ -52,52 +60,52 @@ static void destroy(lucy_component this)
 
 lucy_component_type lucy_spriterenderer()
 {
-	if (id == lucy_NULL_COMPONENT_TYPE)
+	if (id.null)
 	{
 		id = lucy_register_component(
 				&start,
 				NULL,
 				&destroy,
-				sizeof(struct __data)
+				sizeof(struct _data)
 			);
 	}
 	return id;
 }
 
-void lucy_spriterenderer_texture(lucy_actor actor, const char *filepath)
+void lucy_spriterenderer_texture(lucy_actor a, const char *filepath)
 {
-	lucy_component cmp = lucy_get_component(actor, id);
-	if (cmp < 0) return;
+	lucy_component c = lucy_get_component(a, id);
+	if (c.null) return;
 
-	struct __data *data = (struct __data *) lucy_storage(cmp);
+	struct _data *data = (struct _data *) lucy_storage(c);
 	
-	if (data->sprite >= 0) lucy_destroy_sprite(data->sprite);
+	lucy_destroy_sprite(data->sprite);
 	if (data->renderable >= 0) renderable_cool(data->renderable);
 	
-	lucy_texture t = lucy_load_texture(filepath);
-	data->sprite = lucy_new_sprite(t);
-	derefp(data->sprite)->parent = actor;
+	lucy_texture x = lucy_load_texture(filepath);
+	data->sprite = lucy_new_sprite(x);
+	derefp(data->sprite)->parent = a;
 
 	data->renderable = renderable_warm(data->sprite);
 }
 
-void lucy_spriterenderer_source(lucy_actor actor, lucy_rectangle source)
+void lucy_spriterenderer_source(lucy_actor a, lucy_rectangle source)
 {
-	lucy_component cmp = lucy_get_component(actor, id);
-	if (cmp < 0) return;
+	lucy_component c = lucy_get_component(a, id);
+	if (c.null) return;
 
-	struct __data *data = (struct __data *) lucy_storage(cmp);
+	struct _data *data = (struct _data *) lucy_storage(c);
 	if (data->renderable < 0) return;
 	renderable *r = renderable_modify(data->renderable);
 	r->sprite.source = source;
 }
 
-void lucy_spriterenderer_dest(lucy_actor actor, lucy_rectangle dest)
+void lucy_spriterenderer_dest(lucy_actor a, lucy_rectangle dest)
 {
-	lucy_component cmp = lucy_get_component(actor, id);
-	if (cmp < 0) return;
+	lucy_component c = lucy_get_component(a, id);
+	if (c.null) return;
 
-	struct __data *data = (struct __data *) lucy_storage(cmp);
+	struct _data *data = (struct _data *) lucy_storage(c);
 	if (data->renderable < 0) return;
 	renderable *r = renderable_modify(data->renderable);
 	r->sprite.dest = dest;

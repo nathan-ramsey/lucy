@@ -9,7 +9,7 @@ SDL_PKGCONFIG = `pkg-config --cflags --libs sdl3 sdl3-image`
 
 # Compiler flags.
 SANITIZE = -fsanitize=address,leak,undefined
-GCC_FLAGS = -O0 -g -I$(INCLUDE_PATH) -L$(LIB_PATH) -l:$(SO_NAME) $(SDL_PKGCONFIG)
+GCC_FLAGS = -O0 -g $(SANITIZE) -I$(INCLUDE_PATH) -L$(LIB_PATH) -l:$(SO_NAME) $(SDL_PKGCONFIG)
 
 # Tells the system where to find lucy.so.
 LD_LIBRARY_EXP = export LD_LIBRARY_PATH=$(LIB_PATH):$$LD_LIBRARY_PATH

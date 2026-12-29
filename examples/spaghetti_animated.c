@@ -88,12 +88,12 @@ int main()
 	lucy_add_component(dog, dog_behavior);
 
 	// Make dog a member of the doghouse scene.
-	lucy_add_actor(doghouse, dog);
+	lucy_attach_actor(doghouse, dog);
 	
 	// Now we can start the engine, kick back, and relax. The image should
 	// move back and forth across the screen.
 	lucy_load_scene(doghouse);
-	lucy_start();
+	lucy_run();
 
 	// All done!
 	return 0;

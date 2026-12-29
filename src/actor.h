@@ -49,7 +49,7 @@ extern mempool actor_pool;
 static inline actor *derefa(lucy_actor a)
 {
 	if (!a.null && mp_check(&actor_pool, a.index, a.generation))
-		return (actor *) mp_get(&actor_pool, a);
+		return (actor *) mp_get(&actor_pool, a.index);
 	else
 		return NULL;
 	// TODO: throw an error when check fails

@@ -20,8 +20,15 @@
 
 
 
+// The default scene (no scene at all).
+#define DEFAULT_SCENE { .null = 1, .generation = 0, .index = 0 }
+
+
+
+
+
 // Next scene to be loaded (makes the swapping process safe).
-static lucy_scene next_scene = lucy_NULL_SCENE;
+static lucy_scene next_scene = DEFAULT_SCENE;
 
 // Timespecs for measuring frame updates in nanoseconds.
 static struct timespec current_time, last_time;
@@ -37,7 +44,7 @@ uint32_t fixed_update_freq = DEFAULT_FIXED_UPDATE_FREQ;
 
 uint64_t fixed_update_time = DEFAULT_FIXED_UPDATE_TIME;
 
-lucy_scene current_scene = lucy_NULL_SCENE;
+lucy_scene current_scene = DEFAULT_SCENE;
 
 bool engine_running = false;
 
@@ -63,10 +70,10 @@ static void run_game_loop()
 	{
 		if (!engine_running) break;
 
-		if (next_scene != lucy_NULL_SCENE)
+		if (!next_scene.null)
 		{
 			current_scene = next_scene;
-			next_scene = lucy_NULL_SCENE;
+			next_scene = (lucy_scene) { .null = 1 };
 
 			renderables_flush();
 
@@ -74,7 +81,7 @@ static void run_game_loop()
 			continue;
 		}
 
-		if (current_scene != lucy_NULL_SCENE)
+		if (!current_scene.null)
 		{
 			clock_gettime(CLOCK_MONOTONIC, &current_time);
 			elapsed = (current_time.tv_sec - last_time.tv_sec) * BILLION + (current_time.tv_nsec - last_time.tv_nsec);
@@ -104,7 +111,7 @@ lucy_scene lucy_current_scene()
 	return current_scene;
 }
 
-void lucy_start()
+void lucy_run()
 {
 	if (engine_running) return;
 	engine_running = true;

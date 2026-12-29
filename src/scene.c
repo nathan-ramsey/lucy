@@ -18,10 +18,10 @@ mempool scene_pool = MEMPOOL_INIT(sizeof(scene));
 
 
 // Initializes a new scene with default values.
-void init_scene(lucy_scene scene)
+void init_scene(lucy_scene s)
 {
-	scene *_scene = derefs(scene);
-	*_scene = (lucy_scene) {
+	scene *_s = derefs(s);
+	*_s = (scene) {
 		.actors = MEMPOOL_INIT(sizeof(lucy_actor)),
 		.started = false
 	};
@@ -31,26 +31,26 @@ void init_scene(lucy_scene scene)
 
 
 
-void start_scene(lucy_scene scene)
+void start_scene(lucy_scene s)
 {
-	scene *_scene = derefs(scene);
-	_scene->started = true;
-	for (uint32_t i = 0; i < _scene->actors.count; i++)
-		if (!mp_mtdt(&_scene->actors, i)->del)
+	scene *_s = derefs(s);
+	_s->started = true;
+	for (uint32_t i = 0; i < _s->actors.count; i++)
+		if (!mp_mtdt(&_s->actors, i)->del)
 		{
-			lucy_actor actor = *((lucy_actor *) mp_get(&_scene->actors, i));
-			start_actor(actor);
+			lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, i));
+			start_actor(a);
 		}
 }
 
-void update_scene(lucy_scene scene)
+void update_scene(lucy_scene s)
 {
-	scene *_scene = derefs(scene);
-	for (uint32_t i = 0; i < _scene->actors.count; i++)
-		if (!mp_mtdt(&_scene->actors, i)->del)
+	scene *_s = derefs(s);
+	for (uint32_t i = 0; i < _s->actors.count; i++)
+		if (!mp_mtdt(&_s->actors, i)->del)
 		{
-			lucy_actor actor = *((lucy_actor *) mp_get(&_scene->actors, i));
-			update_actor(actor);
+			lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, i));
+			update_actor(a);
 		}
 }
 
@@ -76,20 +76,20 @@ lucy_scene lucy_new_scene()
 	return res;
 }
 
-void lucy_destroy_scene(lucy_scene scene)
+void lucy_destroy_scene(lucy_scene s)
 {
-	if (scene.null) return;
+	if (s.null) return;
 	
-	scene *_scene = derefs(scene);
-	for (uint32_t i = 0; i < _scene->actors.count; i++)
-		if (!mp_mtdt(&_scene->actors, i)->del)
+	scene *_s = derefs(s);
+	for (uint32_t i = 0; i < _s->actors.count; i++)
+		if (!mp_mtdt(&_s->actors, i)->del)
 		{
-			lucy_actor actor = *((lucy_actor *) mp_get(&_scene->actors, i));
-			destroy_actor(actor);
+			lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, i));
+			destroy_actor(a);
 		}
-	mp_free(&_scene->actors);
+	mp_free(&_s->actors);
 
-	mp_rm(&scene_pool, scene);
+	mp_rm(&scene_pool, s.index);
 }
 
 lucy_scene lucy_copy_scene(lucy_scene original)
@@ -98,42 +98,41 @@ lucy_scene lucy_copy_scene(lucy_scene original)
 
 	lucy_scene copy = lucy_new_scene();
 	scene *_original = derefs(original);
-	scene *_copy = derefs(copy);
 	for (uint32_t i = 0; i < _original->actors.count; i++)
-		if (!mp_mtdt(&_scene->actors, i)->del)
+		if (!mp_mtdt(&_original->actors, i)->del)
 		{
-			lucy_actor actor_copy = lucy_copy_actor(*((lucy_actor *) mp_get(&_scene->actors, i)));
-			lucy_attach_actor(copy, actor_copy);
+			lucy_actor a_copy = lucy_copy_actor(*((lucy_actor *) mp_get(&_original->actors, i)));
+			lucy_attach_actor(copy, a_copy);
 		}
 
 	return copy;
 }
 
-void lucy_attach_actor(lucy_scene scene, lucy_actor actor)
+void lucy_attach_actor(lucy_scene s, lucy_actor a)
 {
-	if (scene.null || actor.null) return;
+	if (s.null || a.null) return;
 
-	scene *_scene = derefs(scene);
-	uint32_t i = mp_add(&_scene->actors, NULL);
-	mp_put(&_scene->actors, &actor, i);
+	scene *_s = derefs(s);
+	uint32_t i = mp_add(&_s->actors, NULL);
+	mp_put(&_s->actors, &a, i);
 }
 
-void lucy_detatch_actor(lucy_actor actor)
+void lucy_detatch_actor(lucy_actor a)
 {
-	if (actor.null) return;
-	actor *_actor = derefa(actor);
-	if (_actor->parent.null) return;
+	if (a.null) return;
+	actor *_a = derefa(a);
+	if (_a->parent.null) return;
 
-	scene *_parent = derefs(_actor->parent);
+	scene *_parent = derefs(_a->parent);
 	for (uint32_t i = 0; i < _parent->actors.count; i++)
 	{
 		if (!mp_mtdt(&_parent->actors, i)->del)
 		{
 			lucy_actor curr = *((lucy_actor *) mp_get(&_parent->actors, i));
-			if (!curr.null && curr.generation == actor.generation)
+			if (!curr.null && curr.generation == a.generation)
 			{
 				mp_rm(&_parent->actors, i);
-				_actor->parent = (lucy_scene) { .null = 1 };
+				_a->parent = (lucy_scene) { .null = 1 };
 				return;
 			}
 		}

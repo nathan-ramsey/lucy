@@ -14,7 +14,7 @@
 
 
 // Default initialization for memory pools.
-#define MEMPOOL_INIT(s) { NULL, s, 0, 0, 1, -1, 0 }
+#define MEMPOOL_INIT(s) { NULL, s, 0, 0, 1, 0, 0 }
 
 
 
@@ -83,7 +83,7 @@ static inline bool mp_check(mempool *m, uint32_t i, uint32_t g)
 mempool mp_new(size_t raw_block_size);
 
 // Reserves a new element, returns its index, and puts its generation in gen.
-int mp_add(mempool *m, uint32_t *gen);
+uint32_t mp_add(mempool *m, uint32_t *gen);
 
 // Copies memory from the given location to the memory pool.
 void mp_put(mempool *m, void *src, uint32_t i);

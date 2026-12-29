@@ -17,42 +17,42 @@ mempool actor_pool = MEMPOOL_INIT(sizeof(actor));
 
 
 // Initializes an actor to its default value.
-static void init_actor(lucy_actor actor)
+static void init_actor(lucy_actor a)
 {
-	actor *_actor = derefa(actor);
+	actor *_a = derefa(a);
 
 	for (uint8_t i = 0; i < MAX_CMPS; i++)
-		_actor->components[i] = (lucy_component) { .null = 1 };
-	_actor->parent = (lucy_scene) { .null = 1 };
-	_actor->position = lucy_vector2_ZERO;
-	_actor->started = false;
+		_a->components[i] = (lucy_component) { .null = 1 };
+	_a->parent = (lucy_scene) { .null = 1 };
+	_a->position = lucy_vector2_ZERO;
+	_a->started = false;
 }
 
 
 
 
 
-void start_actor(lucy_actor actor)
+void start_actor(lucy_actor a)
 {
 	for (uint8_t i = 0; i < MAX_CMPS; i++)
-		if (!derefa(actor)->components[i].null)
-			start_cmp(derefa(actor)->components[i]);
-	derefa(actor)->started = true;
+		if (!derefa(a)->components[i].null)
+			start_cmp(derefa(a)->components[i]);
+	derefa(a)->started = true;
 }
 
-void update_actor(lucy_actor actor)
+void update_actor(lucy_actor a)
 {
 	for (uint8_t i = 0; i < MAX_CMPS; i++)
-		if (!derefa(actor)->components[i].null)
-			update_cmp(derefa(actor)->components[i]);
+		if (!derefa(a)->components[i].null)
+			update_cmp(derefa(a)->components[i]);
 }
 
-void destroy_actor(lucy_actor actor)
+void destroy_actor(lucy_actor a)
 {
 	for (unsigned int i = 0; i < MAX_CMPS; i++)
-		if (!derefa(actor)->components[i].null)
-			destroy_cmp(derefa(actor)->components[i]);
-	mp_rm(&actor_pool, actor);
+		if (!derefa(a)->components[i].null)
+			destroy_cmp(derefa(a)->components[i]);
+	mp_rm(&actor_pool, a.index);
 }
 
 void destroy_all_actors()
@@ -82,7 +82,7 @@ lucy_actor lucy_new_actor()
 
 lucy_actor lucy_copy_actor(lucy_actor original)
 {
-	if (original.null) return (lucy_actor) { .null = 1 }; // TODO: throw an error (?)
+	if (original.null) return (lucy_actor) { .null = 1 };
 	
 	actor *_original = derefa(original);
 	lucy_actor copy = lucy_new_actor();
@@ -101,73 +101,73 @@ lucy_actor lucy_copy_actor(lucy_actor original)
 	return copy;
 }
 
-void lucy_add_component(lucy_actor actor, lucy_component_type type)
+void lucy_add_component(lucy_actor a, lucy_component_type t)
 {
-	if (actor.null || type.null) return; // TODO: throw an error?
-	if (!lucy_get_component(actor, type).null) return;
+	if (a.null || t.null) return;
+	if (!lucy_get_component(a, t).null) return;
 	
-	actor *_actor = derefa(actor);
+	actor *_a = derefa(a);
 	for (uint32_t i = 0; i < MAX_CMPS; i++)
 	{
-		if (_actor->components[i].null)
+		if (_a->components[i].null)
 		{
-			lucy_component cmp = cmp_new_instance(type);
-			derefc(cmp)->parent = actor;
-			_actor->components[i] = cmp;
-			if (_actor->started)
-				start_cmp(cmp);
+			lucy_component c = cmp_new_instance(t);
+			derefc(c)->parent = a;
+			_a->components[i] = c;
+			if (_a->started)
+				start_cmp(c);
 			return;
 		}
 	}
 	// TODO: throw an error if out of component slots.
 }
 
-void lucy_remove_component(lucy_actor actor, lucy_component_type type)
+void lucy_remove_component(lucy_actor a, lucy_component_type t)
 {
-	if (actor.null || type.null) return; // TODO: throw an error?
+	if (a.null || t.null) return;
 	
-	actor *_actor = derefa(actor);
+	actor *_a = derefa(a);
 	for (uint32_t i = 0; i < MAX_CMPS; i++)
 	{
-		if (type_of_cmp(_actor->components[i]).index == type.index)
+		if (type_of_cmp(_a->components[i]).index == t.index && type_of_cmp(_a->components[i]).generation == t.generation)
 		{
-			destroy_cmp(_actor->components[i]);
-			_actor->components[i] = (lucy_component) { .null = 1 };
+			destroy_cmp(_a->components[i]);
+			_a->components[i] = (lucy_component) { .null = 1 };
 			return;
 		}
 	}
 }
 
-lucy_component lucy_get_component(lucy_actor actor, lucy_component_type type)
+lucy_component lucy_get_component(lucy_actor a, lucy_component_type t)
 {
-	if (actor.null || type.null) return (lucy_component) { .null = 1 };
+	if (a.null || t.null) return (lucy_component) { .null = 1 };
 	
-	actor *_actor = derefa(actor);
+	actor *_a = derefa(a);
 	for (uint32_t i = 0; i < MAX_CMPS; i++)
-		if (type_of_cmp(_actor->components[i]) == type)
-			return _actor->components[i];
-	return lucy_NULL_COMPONENT;
+		if (type_of_cmp(_a->components[i]).index == t.index && type_of_cmp(_a->components[i]).generation == t.generation)
+			return _a->components[i];
+	return (lucy_component) { .null = 1 };
 }
 
-lucy_scene lucy_parent_scene(lucy_actor actor)
+lucy_scene lucy_parent_scene(lucy_actor a)
 {
-	if (actor.null) return (lucy_scene) { .null = 1 };
-	return derefa(actor)->parent;
+	if (a.null) return (lucy_scene) { .null = 1 };
+	return derefa(a)->parent;
 }
 
-lucy_vector2 lucy_actor_get_position(lucy_actor actor)
+lucy_vector2 lucy_actor_get_position(lucy_actor a)
 {
-	return derefa(actor)->position;
+	return derefa(a)->position;
 }
 
-void lucy_actor_set_position(lucy_actor actor, lucy_vector2 pos)
+void lucy_actor_set_position(lucy_actor a, lucy_vector2 pos)
 {
-	derefa(actor)->position = pos;
+	derefa(a)->position = pos;
 }
 
-void lucy_actor_transform(lucy_actor actor, float m, lucy_vector2 b)
+void lucy_actor_transform(lucy_actor a, float m, lucy_vector2 b)
 {
-	actor *_actor = derefa(actor);
-	lucy_vector2 pos = _actor->position;
-	_actor->position = lucy_vector2_add(lucy_vector2_scalar(pos, m), b);
+	actor *_a = derefa(a);
+	lucy_vector2 pos = _a->position;
+	_a->position = lucy_vector2_add(lucy_vector2_scalar(pos, m), b);
 }
