@@ -21,10 +21,13 @@ lucy_texture lucy_load_texture(const char *path)
 	for (uint32_t i = 0; i < texture_pool.count; i++)
 		if (!mp_mtdt(&texture_pool, i)->del)
 		{
-			lucy_texture x = *((lucy_texture *) mp_get(&texture_pool, i));
-			if (!x.null)
-				if (strcmp(derefx(x)->file, path) == 0)
-					return x;
+			texture *_x = mp_get(&texture_pool, i);
+			if (strcmp(_x->file, path) == 0)
+				return (lucy_texture) {
+					.null = 0,
+					.generation = mp_mtdt(&texture_pool, i)->gen,
+					.index = i
+				};
 		}
 
 	uint32_t g;
@@ -63,9 +66,8 @@ void destroy_all_textures()
 	for (uint32_t i = 0; i < texture_pool.count; i++)
 		if (!mp_mtdt(&texture_pool, i)->del)
 		{
-			lucy_texture texture = *((lucy_texture *) mp_get(&texture_pool, i));
-			if (!texture.null)
-				SDL_DestroyTexture(derefx(texture)->sdl_texture);
+			texture *_x = mp_get(&texture_pool, i);
+			SDL_DestroyTexture(_x->sdl_texture);
 		}
 
 	mp_free(&texture_pool);

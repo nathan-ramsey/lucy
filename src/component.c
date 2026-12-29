@@ -61,9 +61,9 @@ void start_cmp(lucy_component c)
 
 	component *_c = derefc(c);
 	cmp_tmp *_t = dereft(_c->type);
+	_c->started = true;
 	if (_t->start == NULL) return;
 	_t->start(c);
-	_c->started = true;
 }
 
 void update_cmp(lucy_component c)
@@ -82,9 +82,10 @@ void destroy_cmp(lucy_component c)
 
 	component *_c = derefc(c);
 	cmp_tmp *_t = dereft(_c->type);
-	if (!_c->started || _t->destroy == NULL) return;
+	if (!_c->started) return;
 
-	_t->destroy(c);
+	if (_t->destroy != NULL) _t->destroy(c);
+	_c = derefc(c);
 	free(_c->storage);
 	mp_rm(&component_pool, c.index);
 }
@@ -113,7 +114,7 @@ lucy_component_type lucy_register_component(
 {
 	uint32_t g;
 	uint32_t i = mp_add(&cmp_tmp_pool, &g);
-	lucy_component_type res = (lucy_component_type) { .null = 0, .generation = 0, .index = i };
+	lucy_component_type res = (lucy_component_type) { .null = 0, .generation = g, .index = i };
 	init_cmp_tmp(res, start, update, destroy, storage_size);
 	return res;
 }

@@ -40,6 +40,7 @@ void start_scene(lucy_scene s)
 		{
 			lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, i));
 			start_actor(a);
+			_s = derefs(s);
 		}
 }
 
@@ -51,6 +52,7 @@ void update_scene(lucy_scene s)
 		{
 			lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, i));
 			update_actor(a);
+			_s = derefs(s);
 		}
 }
 
@@ -86,6 +88,7 @@ void lucy_destroy_scene(lucy_scene s)
 		{
 			lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, i));
 			destroy_actor(a);
+			_s = derefs(s);
 		}
 	mp_free(&_s->actors);
 
@@ -111,10 +114,13 @@ lucy_scene lucy_copy_scene(lucy_scene original)
 void lucy_attach_actor(lucy_scene s, lucy_actor a)
 {
 	if (s.null || a.null) return;
+	actor *_a = derefa(a);
+	if (!_a->parent.null) return;
 
 	scene *_s = derefs(s);
 	uint32_t i = mp_add(&_s->actors, NULL);
 	mp_put(&_s->actors, &a, i);
+	_a->parent = s;
 }
 
 void lucy_detatch_actor(lucy_actor a)
@@ -129,7 +135,7 @@ void lucy_detatch_actor(lucy_actor a)
 		if (!mp_mtdt(&_parent->actors, i)->del)
 		{
 			lucy_actor curr = *((lucy_actor *) mp_get(&_parent->actors, i));
-			if (!curr.null && curr.generation == a.generation)
+			if (!curr.null && curr.index == a.index && curr.generation == a.generation)
 			{
 				mp_rm(&_parent->actors, i);
 				_a->parent = (lucy_scene) { .null = 1 };

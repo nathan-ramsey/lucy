@@ -148,7 +148,7 @@ void lucy_sprite_set_parent(lucy_sprite p, lucy_actor a)
 
 void lucy_destroy_sprite(lucy_sprite p)
 {
-	if (p.null) return;
-
+	if (p.null || !mp_check(&sprite_pool, p.index, p.generation)) return;
+	
 	mp_rm(&sprite_pool, p.index);
 }

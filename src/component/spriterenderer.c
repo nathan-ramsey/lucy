@@ -79,8 +79,8 @@ void lucy_spriterenderer_texture(lucy_actor a, const char *filepath)
 
 	struct _data *data = (struct _data *) lucy_storage(c);
 	
-	lucy_destroy_sprite(data->sprite);
 	if (data->renderable >= 0) renderable_cool(data->renderable);
+	lucy_destroy_sprite(data->sprite);
 	
 	lucy_texture x = lucy_load_texture(filepath);
 	data->sprite = lucy_new_sprite(x);

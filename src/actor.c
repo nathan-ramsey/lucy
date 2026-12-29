@@ -84,8 +84,8 @@ lucy_actor lucy_copy_actor(lucy_actor original)
 {
 	if (original.null) return (lucy_actor) { .null = 1 };
 	
-	actor *_original = derefa(original);
 	lucy_actor copy = lucy_new_actor();
+	actor *_original = derefa(original);
 	actor *_copy = derefa(copy);
 	for (uint32_t i = 0; i < MAX_CMPS; i++)
 	{
@@ -95,8 +95,8 @@ lucy_actor lucy_copy_actor(lucy_actor original)
 			lucy_add_component(copy, type);
 		}
 	}
-	_copy->parent = _copy->parent;
-	_copy->position = _copy->position;
+	_copy->parent = (lucy_scene) { .null = 1 };
+	_copy->position = _original->position;
 	
 	return copy;
 }
@@ -129,7 +129,8 @@ void lucy_remove_component(lucy_actor a, lucy_component_type t)
 	actor *_a = derefa(a);
 	for (uint32_t i = 0; i < MAX_CMPS; i++)
 	{
-		if (type_of_cmp(_a->components[i]).index == t.index && type_of_cmp(_a->components[i]).generation == t.generation)
+		if (!_a->components[i].null && type_of_cmp(_a->components[i]).index == t.index
+		    && type_of_cmp(_a->components[i]).generation == t.generation)
 		{
 			destroy_cmp(_a->components[i]);
 			_a->components[i] = (lucy_component) { .null = 1 };
@@ -144,7 +145,8 @@ lucy_component lucy_get_component(lucy_actor a, lucy_component_type t)
 	
 	actor *_a = derefa(a);
 	for (uint32_t i = 0; i < MAX_CMPS; i++)
-		if (type_of_cmp(_a->components[i]).index == t.index && type_of_cmp(_a->components[i]).generation == t.generation)
+		if (!_a->components[i].null && type_of_cmp(_a->components[i]).index == t.index
+		    && type_of_cmp(_a->components[i]).generation == t.generation)
 			return _a->components[i];
 	return (lucy_component) { .null = 1 };
 }
