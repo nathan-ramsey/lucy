@@ -28,9 +28,10 @@ typedef struct __actor
 	lucy_component components[MAX_CMPS];
 	// The scene that the actor is a part of.
 	lucy_scene parent;
-
 	// The actor's position.
 	lucy_vector2 position;
+	// True if the actor has been started, false otherwise.
+	bool started;
 } actor;
 
 
@@ -47,7 +48,11 @@ extern mempool actor_pool;
 // Dereferences a lucy_actor into a plain actor *.
 static inline actor *derefa(lucy_actor a)
 {
-	return (actor *) mp_get(&actor_pool, a);
+	if (!a.null && mp_check(&actor_pool, a.index, a.generation))
+		return (actor *) mp_get(&actor_pool, a);
+	else
+		return NULL;
+	// TODO: throw an error when check fails
 }
 
 
