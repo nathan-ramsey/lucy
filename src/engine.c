@@ -124,3 +124,14 @@ void lucy_stop()
 {
 	engine_running = false;
 }
+
+uint32_t lucy_fixed_update_freq()
+{
+	return fixed_update_freq;
+}
+
+void lucy_set_fixed_update_freq(uint32_t hz)
+{
+	fixed_update_freq = hz;
+	fixed_update_time = BILLION / fixed_update_freq;
+}

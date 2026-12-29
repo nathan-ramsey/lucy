@@ -276,10 +276,10 @@ void lucy_run();
 void lucy_stop();
 
 // Returns the game logic's update frequency (in Hz).
-unsigned int lucy_fixed_update_freq();
+uint32_t lucy_fixed_update_freq();
 
 // Sets the game logic's update frequency (not recommended).
-void lucy_set_fixed_update_freq(unsigned int hz);
+void lucy_set_fixed_update_freq(uint32_t hz);
 
 
 

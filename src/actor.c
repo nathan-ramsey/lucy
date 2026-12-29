@@ -101,6 +101,11 @@ lucy_actor lucy_copy_actor(lucy_actor original)
 	return copy;
 }
 
+void lucy_destroy_actor(lucy_actor a)
+{
+	destroy_actor(a);
+}
+
 void lucy_add_component(lucy_actor a, lucy_component_type t)
 {
 	if (a.null || t.null) return;
