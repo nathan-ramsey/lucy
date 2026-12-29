@@ -37,8 +37,8 @@ DEPS = $(OBJ_C:.o=.d)
 
 # Debug/release targets.
 debug: $(TARGET)
-release: $(TARGET)
-release: COMPILE_OPT = -c -fPIC -O2 -std=c99 -MMD -MP
+release: clean $(TARGET)
+release: COMPILE_OPT = -c -fPIC -O2 -std=c99
 release: LINK_OPT = -shared
 
 
@@ -60,3 +60,6 @@ clean:
 	rm -rf $(LIB_PATH) $(OBJ_PATH)
 
 
+
+# Include all dependencies.
+-include $(DEPS)
