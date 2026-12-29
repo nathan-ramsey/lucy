@@ -49,7 +49,8 @@ uint32_t mp_add(mempool *m, uint32_t *gen)
 		*mtdt = (mempool_mtdt) { .del = 0, .gen = g, .nf_null = 1, .next_free = 0 };
 	}
 	
-	*gen = mtdt->gen;
+	if (gen != NULL)
+		*gen = mtdt->gen;
 	return i;
 }
 
