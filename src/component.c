@@ -61,9 +61,9 @@ void start_cmp(lucy_component c)
 
 	component *_c = derefc(c);
 	cmp_tmp *_t = dereft(_c->type);
+
 	_c->started = true;
-	if (_t->start == NULL) return;
-	_t->start(c);
+	if (_t->start != NULL) _t->start(c);
 }
 
 void update_cmp(lucy_component c)

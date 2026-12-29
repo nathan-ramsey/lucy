@@ -120,6 +120,8 @@ void lucy_attach_actor(lucy_scene s, lucy_actor a)
 	scene *_s = derefs(s);
 	uint32_t i = mp_add(&_s->actors, NULL);
 	mp_put(&_s->actors, &a, i);
+
+	if (_s->started && !_a->started) start_actor(a);
 	_a->parent = s;
 }
 

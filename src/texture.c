@@ -18,6 +18,8 @@ mempool texture_pool = MEMPOOL_INIT(sizeof(texture));
 
 lucy_texture lucy_load_texture(const char *path)
 {
+	if (strlen(path) > 255) return (lucy_texture) { .null = 1 };
+
 	for (uint32_t i = 0; i < texture_pool.count; i++)
 		if (!mp_mtdt(&texture_pool, i)->del)
 		{

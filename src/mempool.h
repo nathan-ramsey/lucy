@@ -72,7 +72,7 @@ static inline mempool_mtdt *mp_mtdt(mempool *m, uint32_t i)
 static inline bool mp_check(mempool *m, uint32_t i, uint32_t g)
 {
 	mempool_mtdt *mtdt = mp_mtdt(m, i);
-	return mtdt->gen == g && mtdt->del == 0;
+	return i < m->count && mtdt->gen == g && mtdt->del == 0;
 }
 
 
