@@ -19,12 +19,9 @@
 typedef struct __scene
 {
 	// Array of all this scene's actors.
-	lucy_actor *actors;
-	// Usage/allocation trackers for the actor array.
-	unsigned int actors_used;
-	unsigned int actors_alloc;
+	mempool actors;
 	// True if the scene has already started running.
-	bool has_started;
+	bool started;
 } scene;
 
 

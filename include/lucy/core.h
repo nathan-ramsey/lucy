@@ -172,11 +172,11 @@ void lucy_destroy_scene(lucy_scene scene);
 // Makes a copy of a scene.
 lucy_scene lucy_copy_scene(lucy_scene original);
 
-// Adds an actor to a scene.
-void lucy_add_actor(lucy_scene scene, lucy_actor actor);
+// Adds an actor to a scene, giving it ownership.
+void lucy_attach_actor(lucy_scene scene, lucy_actor actor);
 
-// Removes an actor from a scene.
-void lucy_remove_actor(lucy_actor actor);
+// Removes an actor from its parent scene, revoking ownership.
+void lucy_detatch_actor(lucy_actor actor);
 
 
 
