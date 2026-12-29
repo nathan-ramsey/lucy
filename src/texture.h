@@ -18,7 +18,7 @@
 typedef struct __texture
 {
 	// The filepath of the original image - used as an identifier.
-	char file[128];
+	char file[256];
 	// Pointer to the SDL texture.
 	SDL_Texture *sdl_texture;
 } texture;
@@ -37,7 +37,11 @@ extern mempool texture_pool;
 // Dereferences a lucy_texture into a texture *.
 static inline texture *derefx(lucy_texture x)
 {
-	return (texture *) mp_get(&texture_pool, x);
+	if (!x.null && mp_check(&texture_pool, x.index, x.generation))
+		return (texture *) mp_get(&texture_pool, x);
+	else
+		return NULL;
+	// TODO: throw an error when check fails
 }
 
 

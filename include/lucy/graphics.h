@@ -27,10 +27,20 @@
 
 
 // Smart reference to a sprite.
-typedef int lucy_sprite;
+typedef struct _lucy_sprite
+{
+	uint32_t null : 1;
+	uint32_t generation : 11;
+	uint32_t index : 20;
+} lucy_sprite;
 
 // Smart references to a texture.
-typedef int lucy_texture;
+typedef struct _lucy_texture
+{
+	uint32_t null : 1;
+	uint32_t generation : 11;
+	uint32_t index : 20;
+} lucy_texture;
 
 
 
