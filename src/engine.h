@@ -26,10 +26,10 @@
 
 
 // Fixed update frequency - the rate at which the engine's logic updates.
-extern unsigned int fixed_update_freq;
+extern uint16_t fixed_update_freq;
 
 // Fixed update time - the elapsed time in nanoseconds between each fixed update.
-extern long fixed_update_time;
+extern int64_t fixed_update_time;
 
 // Current scene loaded in the engine.
 extern lucy_scene current_scene;

@@ -27,15 +27,15 @@ static lucy_scene next_scene = lucy_NULL_SCENE;
 static struct timespec current_time, last_time;
 
 // Elapsed time since last game loop.
-static long elapsed;
+static uint64_t elapsed;
 
 
 
 
 
-unsigned int fixed_update_freq = DEFAULT_FIXED_UPDATE_FREQ;
+uint32_t fixed_update_freq = DEFAULT_FIXED_UPDATE_FREQ;
 
-long fixed_update_time = DEFAULT_FIXED_UPDATE_TIME;
+uint64_t fixed_update_time = DEFAULT_FIXED_UPDATE_TIME;
 
 lucy_scene current_scene = lucy_NULL_SCENE;
 
@@ -67,7 +67,9 @@ static void run_game_loop()
 		{
 			current_scene = next_scene;
 			next_scene = lucy_NULL_SCENE;
+
 			renderables_flush();
+
 			start_scene(current_scene);
 			continue;
 		}
