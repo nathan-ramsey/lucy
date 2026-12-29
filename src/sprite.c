@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -27,29 +28,43 @@ mempool sprite_pool = MEMPOOL_INIT(sizeof(sprite));
 
 
 
-int renderable_warm(lucy_sprite p)
+// Helper function to initialize a sprite.
+static void init_sprite(lucy_sprite p, lucy_texture x)
 {
-	int res = mp_add(&renderable_pool);
+	*derefp(p) = (lucy_sprite) {
+		.texture = x,
+		.sdl_texture = derefx(x)->sdl_texture,
+		.source = (lucy_rectangle) { 0.0f, 0.0f, 64.0f, 64.0f },
+		.dest = (lucy_rectangle) { 0.0f, 0.0f, 64.0f, 64.0f },
+		.parent = (lucy_actor) { .null = 1 }
+	};
+}
+
+
+
+
+
+uint32_t renderable_warm(lucy_sprite p)
+{
+	uint32_t res = mp_add(&renderable_pool, NULL);
 	renderable *r = mp_get(&renderable_pool, res);
 	memcpy(r, derefp(p), sizeof(sprite));
 	r->id = p;
-	r->mtdt = (renderable_mtdt) DEFAULT_RENDERABLE_MTDT;
+	r->dirty = false;
 	return res;
 }
 
-renderable *renderable_modify(int r)
+renderable *renderable_modify(uint32_t r)
 {
-	if (r < 0) return NULL;
 	renderable *res = mp_get(&renderable_pool, r);
-	res->mtdt.dirty = 1;
+	res->dirty = true;
 	return res;
 }
 
-void renderable_cool(int r)
+void renderable_cool(uint32_t r)
 {
-	if (r < 0) return;
 	renderable *inst = (renderable *) mp_get(&renderable_pool, r);
-	if (inst->mtdt.dirty)
+	if (inst->dirty)
 	{
 		memcpy(derefp(inst->id), &inst->sprite, sizeof(sprite));
 	}
@@ -59,8 +74,8 @@ void renderable_cool(int r)
 
 void renderables_flush()
 {
-	for (int i = 0; i < renderable_pool.count; i++)
-		if (mp_mtdt(&renderable_pool, i)->deleted == 0)
+	for (uint32_t i = 0; i < renderable_pool.count; i++)
+		if (!mp_mtdt(&renderable_pool, i)->del)
 			renderable_cool(i);
 }
 
@@ -68,14 +83,14 @@ void renderables_draw()
 {
 	lucy_rectangle source;
 	lucy_rectangle dest;
-	for (int i = 0; i < renderable_pool.count; i++)
+	for (uint32_t i = 0; i < renderable_pool.count; i++)
 	{
-		if (mp_mtdt(&renderable_pool, i)->deleted != 0) continue;
-		renderable *r = (renderable *) mp_get(&renderable_pool, i);
+		if (mp_mtdt(&renderable_pool, i)->del) continue;
 
+		renderable *r = (renderable *) mp_get(&renderable_pool, i);
 		source = r->sprite.source;
 		dest = r->sprite.dest;
-		if (r->sprite.parent != lucy_NULL_ACTOR)
+		if (!r->sprite.parent.null)
 		{
 			lucy_rectangle_offset(&dest, derefa(r->sprite.parent)->position);
 		}
@@ -101,30 +116,39 @@ void destroy_all_sprites()
 
 lucy_sprite lucy_new_sprite(lucy_texture texture)
 {
-	if (texture < 0) return lucy_NULL_SPRITE;
-	lucy_sprite res = mp_add(&sprite_pool);
-	sprite *p = derefp(res);
-	p->texture = derefx(texture)->sdl_texture;
-	p->parent = lucy_NULL_ACTOR;
-	return res;
+	if (texture.null) return (lucy_sprite) { .null = 1 };
+
+	uint32_t g;
+	uint32_t i = mp_add(&sprite_pool, &g);
+	lucy_sprite res = (lucy_sprite) { .null = 0, .generation = g, .index = i };
+	init_sprite(res, texture);
+
 }
 
 lucy_sprite lucy_copy_sprite(lucy_sprite original)
 {
-	if (original < 0) return lucy_NULL_SPRITE;
-	lucy_sprite copy = mp_add(&sprite_pool);
-	mp_put(&sprite_pool, derefp(original), copy);
+	if (original.null) return (lucy_sprite) { .null = 1 };
+	
+	sprite *_original = derefp(original);
+	lucy_sprite copy = lucy_new_sprite(_original->texture);
+	sprite *_copy = derefp(copy);
+
+	_copy->source = _original->source;
+	_copy->dest = _original->dest;
+	
 	return copy;
 }
 
 void lucy_sprite_set_parent(lucy_sprite sprite, lucy_actor actor)
 {
-	if (sprite < 0) return;
+	if (sprite.null) return;
+
 	derefp(sprite)->parent = actor;
 }
 
 void lucy_destroy_sprite(lucy_sprite sprite)
 {
-	if (sprite < 0) return;
-	mp_rm(&sprite_pool, sprite);
+	if (sprite.null) return;
+
+	mp_rm(&sprite_pool, sprite.index);
 }
