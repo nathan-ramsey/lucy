@@ -132,6 +132,6 @@ uint32_t lucy_fixed_update_freq()
 
 void lucy_set_fixed_update_freq(uint32_t hz)
 {
-	fixed_update_freq = hz;
+	fixed_update_freq = hz > 0 ? hz : 1;
 	fixed_update_time = BILLION / fixed_update_freq;
 }
