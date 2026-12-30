@@ -15,8 +15,23 @@
 
 
 
-// Pool of renderables.
-static mempool renderable_pool = MEMPOOL_INIT(sizeof(renderable));
+// Element in the sprite cache.
+struct sprite_cache_elem
+{
+	// The base sprite.
+	sprite base;
+	// Reference to the base sprite.
+	lucy_sprite base_ref;
+	// Dirty = has been modified and needs to be written back.
+	uint8_t dirty : 1;
+};
+	
+
+
+
+
+// Cache of hot sprites to be rendered on every frame.
+static mempool sprite_cache = MEMPOOL_INIT(sizeof(struct sprite_cache_elem));
 
 
 
@@ -44,60 +59,74 @@ static void init_sprite(lucy_sprite p, lucy_texture x)
 
 
 
-uint32_t renderable_warm(lucy_sprite p)
+cached_sprite cache_sprite(lucy_sprite p)
 {
-	uint32_t res = mp_add(&renderable_pool, NULL);
-	renderable *r = mp_get(&renderable_pool, res);
-	memcpy(r, derefp(p), sizeof(sprite));
-	r->id = p;
-	r->dirty = false;
-	return res;
+	if (p.null) return (cached_sprite) { .null = 1 };
+
+	uint32_t g;
+	uint32_t i = mp_add(&sprite_cache, &g);
+	struct sprite_cache_elem *_cse = mp_get(&sprite_cache, i);
+	memcpy(&_cse->base, derefp(p), sizeof(sprite));
+	_cse->base_ref = p;
+	_cse->dirty = 0;
+
+	return (cached_sprite) { .null = 0, .generation = g, .index = i };
 }
 
-renderable *renderable_modify(uint32_t r)
+sprite *cached_sprite_modify(cached_sprite cs)
 {
-	renderable *res = mp_get(&renderable_pool, r);
-	res->dirty = true;
-	return res;
+	if (cs.null || !mp_check(&sprite_cache, cs.index, cs.generation)) return NULL;
+
+	struct sprite_cache_elem *_cse = mp_get(&sprite_cache, cs.index);
+	_cse->dirty = 1;
+	return &_cse->base;
 }
 
-void renderable_cool(uint32_t r)
+bool cached_sprite_present(cached_sprite cs)
 {
-	renderable *inst = (renderable *) mp_get(&renderable_pool, r);
-	if (inst->dirty)
+	return !cs.null && mp_check(&sprite_cache, cs.index, cs.generation);
+}
+
+void evict_sprite(cached_sprite cs)
+{
+	if (cs.null || !mp_check(&sprite_cache, cs.index, cs.generation)) return;
+
+	struct sprite_cache_elem *_cse = mp_get(&sprite_cache, cs.index);
+	if (_cse->dirty && mp_check(&sprite_pool, _cse->base_ref.index, _cse->base_ref.generation))
+		memcpy(derefp(_cse->base_ref), &_cse->base, sizeof(sprite));
+
+	mp_rm(&sprite_cache, cs.index);
+}
+
+void flush_sprite_cache()
+{
+	for (uint32_t i = 0; i < sprite_cache.count; i++)
 	{
-		memcpy(derefp(inst->id), &inst->sprite, sizeof(sprite));
+		mempool_mtdt *mtdt = mp_mtdt(&sprite_cache, i);
+		if (!mtdt->del)
+			evict_sprite((cached_sprite) { .null = 0, .generation = mtdt->gen, .index = i });
 	}
-
-	mp_rm(&renderable_pool, r);
 }
 
-void renderables_flush()
-{
-	for (uint32_t i = 0; i < renderable_pool.count; i++)
-		if (!mp_mtdt(&renderable_pool, i)->del)
-			renderable_cool(i);
-}
-
-void renderables_draw()
+void draw_cache()
 {
 	lucy_rectangle source;
 	lucy_rectangle dest;
-	for (uint32_t i = 0; i < renderable_pool.count; i++)
+	for (uint32_t i = 0; i < sprite_cache.count; i++)
 	{
-		if (mp_mtdt(&renderable_pool, i)->del) continue;
+		if (mp_mtdt(&sprite_cache, i)->del) continue;
 
-		renderable *r = (renderable *) mp_get(&renderable_pool, i);
-		source = r->sprite.source;
-		dest = r->sprite.dest;
-		if (!r->sprite.parent.null)
+		struct sprite_cache_elem *_cse = mp_get(&sprite_cache, i);
+		source = _cse->base.source;
+		dest = _cse->base.dest;
+		if (!_cse->base.parent.null)
 		{
-			lucy_rectangle_offset(&dest, derefa(r->sprite.parent)->position);
+			lucy_rectangle_offset(&dest, derefa(_cse->base.parent)->position);
 		}
 
 		SDL_RenderTexture(
 				renderer,
-				r->sprite.sdl_texture,
+				_cse->base.sdl_texture,
 				(SDL_FRect *) &source,
 				(SDL_FRect *) &dest
 			);
@@ -106,7 +135,8 @@ void renderables_draw()
 
 void destroy_all_sprites()
 {
-	mp_free(&renderable_pool);
+	flush_sprite_cache();
+	mp_free(&sprite_cache);
 	mp_free(&sprite_pool);
 }
 

@@ -75,7 +75,7 @@ static void run_game_loop()
 			current_scene = next_scene;
 			next_scene = (lucy_scene) { .null = 1 };
 
-			renderables_flush();
+			flush_sprite_cache();
 
 			start_scene(current_scene);
 			continue;
