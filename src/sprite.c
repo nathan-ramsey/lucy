@@ -131,6 +131,7 @@ lucy_sprite lucy_copy_sprite(lucy_sprite original)
 	
 	sprite *_original = derefp(original);
 	lucy_sprite copy = lucy_new_sprite(_original->texture);
+	_original = derefp(original);
 	sprite *_copy = derefp(copy);
 
 	_copy->source = _original->source;

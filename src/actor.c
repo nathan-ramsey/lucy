@@ -49,6 +49,7 @@ void update_actor(lucy_actor a)
 
 void destroy_actor(lucy_actor a)
 {
+	lucy_detatch_actor(a);
 	for (unsigned int i = 0; i < MAX_CMPS; i++)
 		if (!derefa(a)->components[i].null)
 			destroy_cmp(derefa(a)->components[i]);

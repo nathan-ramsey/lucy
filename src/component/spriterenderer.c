@@ -83,6 +83,12 @@ void lucy_spriterenderer_texture(lucy_actor a, const char *filepath)
 	lucy_destroy_sprite(data->sprite);
 	
 	lucy_texture x = lucy_load_texture(filepath);
+	if (x.null)
+	{
+		data->sprite = (lucy_sprite) { .null = 1 };
+		return;
+	}
+
 	data->sprite = lucy_new_sprite(x);
 	derefp(data->sprite)->parent = a;
 

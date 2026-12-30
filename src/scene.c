@@ -122,6 +122,7 @@ void lucy_attach_actor(lucy_scene s, lucy_actor a)
 	mp_put(&_s->actors, &a, i);
 
 	if (_s->started && !_a->started) start_actor(a);
+	_a = derefa(a);
 	_a->parent = s;
 }
 
