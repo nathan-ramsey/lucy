@@ -20,12 +20,6 @@
 
 
 
-// Null values.
-#define lucy_NULL_SPRITE -1
-#define lucy_NULL_TEXTURE -1
-
-
-
 // Smart reference to a sprite.
 typedef struct _lucy_sprite
 {

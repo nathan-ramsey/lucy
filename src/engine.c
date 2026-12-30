@@ -75,7 +75,7 @@ static void run_game_loop()
 			current_scene = next_scene;
 			next_scene = (lucy_scene) { .null = 1 };
 
-			renderables_flush();
+			flush_sprite_cache();
 
 			start_scene(current_scene);
 			continue;
@@ -132,6 +132,6 @@ uint32_t lucy_fixed_update_freq()
 
 void lucy_set_fixed_update_freq(uint32_t hz)
 {
-	fixed_update_freq = hz;
+	fixed_update_freq = hz > 0 ? hz : 1;
 	fixed_update_time = BILLION / fixed_update_freq;
 }

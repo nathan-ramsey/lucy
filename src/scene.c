@@ -39,6 +39,7 @@ void start_scene(lucy_scene s)
 		if (!mp_mtdt(&_s->actors, i)->del)
 		{
 			lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, i));
+			if (a.null || derefa(a)->started) continue;
 			start_actor(a);
 			_s = derefs(s);
 		}

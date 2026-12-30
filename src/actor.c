@@ -35,8 +35,14 @@ static void init_actor(lucy_actor a)
 void start_actor(lucy_actor a)
 {
 	for (uint8_t i = 0; i < MAX_CMPS; i++)
-		if (!derefa(a)->components[i].null)
+	{
+		actor *_a = derefa(a);
+		if (!_a->components[i].null)
+		{
+			if (_a->started) continue;
 			start_cmp(derefa(a)->components[i]);
+		}
+	}
 	derefa(a)->started = true;
 }
 

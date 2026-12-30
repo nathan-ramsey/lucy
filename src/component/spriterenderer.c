@@ -1,5 +1,6 @@
 #include <lucy/core.h>
 #include <lucy/graphics.h>
+#include "../engine.h"
 #include "../sprite.h"
 #include "../texture.h"
 
@@ -21,8 +22,8 @@ struct _data
 	lucy_texture texture;
 	// Handle to the sprite.
 	lucy_sprite sprite;
-	// Handle to the renderable.
-	int32_t renderable;
+	// Handle to the sprite in cache.
+	cached_sprite cached;
 };
 
 
@@ -42,15 +43,31 @@ static void start(lucy_component this)
 	struct _data *data = (struct _data *) lucy_storage(this);
 	data->texture = (lucy_texture) { .null = 1 };
 	data->sprite = (lucy_sprite) { .null = 1 };
-	data->renderable = -1;
+	data->cached = (cached_sprite) { .null = 1 };
+}
+
+// Updates lucy_spriterenderer.
+static void update(lucy_component this)
+{
+	struct _data *data = (struct _data *) lucy_storage(this);
+
+	if (data->sprite.null || cached_sprite_present(data->cached)) return;
+	
+	lucy_scene s = lucy_parent_scene(lucy_parent_actor(this));
+	if (s.null) return;
+	if (!current_scene.null && s.generation == current_scene.generation
+	    && s.index == current_scene.index)
+	{
+		data->cached = cache_sprite(data->sprite);
+	}
 }
 
 // Cleans up lucy_spriterenderer.
 static void destroy(lucy_component this)
 {
 	struct _data *data = (struct _data *) lucy_storage(this);
-	if (data->renderable >= 0)
-		renderable_cool(data->renderable);
+	if (!data->cached.null)
+		evict_sprite(data->cached);
 	lucy_destroy_sprite(data->sprite);
 }
 
@@ -64,7 +81,7 @@ lucy_component_type lucy_spriterenderer()
 	{
 		id = lucy_register_component(
 				&start,
-				NULL,
+				&update,
 				&destroy,
 				sizeof(struct _data)
 			);
@@ -79,7 +96,7 @@ void lucy_spriterenderer_texture(lucy_actor a, const char *filepath)
 
 	struct _data *data = (struct _data *) lucy_storage(c);
 	
-	if (data->renderable >= 0) renderable_cool(data->renderable);
+	evict_sprite(data->cached);
 	lucy_destroy_sprite(data->sprite);
 	
 	lucy_texture x = lucy_load_texture(filepath);
@@ -92,7 +109,7 @@ void lucy_spriterenderer_texture(lucy_actor a, const char *filepath)
 	data->sprite = lucy_new_sprite(x);
 	derefp(data->sprite)->parent = a;
 
-	data->renderable = renderable_warm(data->sprite);
+	data->cached = cache_sprite(data->sprite);
 }
 
 void lucy_spriterenderer_source(lucy_actor a, lucy_rectangle source)
@@ -101,9 +118,9 @@ void lucy_spriterenderer_source(lucy_actor a, lucy_rectangle source)
 	if (c.null) return;
 
 	struct _data *data = (struct _data *) lucy_storage(c);
-	if (data->renderable < 0) return;
-	renderable *r = renderable_modify(data->renderable);
-	r->sprite.source = source;
+	if (data->cached.null) return;
+	sprite *_p = cached_sprite_modify(data->cached);
+	_p->source = source;
 }
 
 void lucy_spriterenderer_dest(lucy_actor a, lucy_rectangle dest)
@@ -112,7 +129,7 @@ void lucy_spriterenderer_dest(lucy_actor a, lucy_rectangle dest)
 	if (c.null) return;
 
 	struct _data *data = (struct _data *) lucy_storage(c);
-	if (data->renderable < 0) return;
-	renderable *r = renderable_modify(data->renderable);
-	r->sprite.dest = dest;
+	if (data->cached.null) return;
+	sprite *_p = cached_sprite_modify(data->cached);
+	_p->dest = dest;
 }

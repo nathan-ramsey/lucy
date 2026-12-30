@@ -15,7 +15,7 @@
 
 
 // Internal representation for the engine's textures.
-typedef struct __texture
+typedef struct _texture
 {
 	// The filepath of the original image - used as an identifier.
 	char file[256];

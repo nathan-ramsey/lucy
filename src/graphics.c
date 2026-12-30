@@ -42,7 +42,7 @@ void update_graphics()
 	SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 	SDL_RenderClear(renderer);
 	// TODO: draw sprites n stuff
-	renderables_draw();
+	draw_cache();
 	SDL_RenderPresent(renderer);
 
 	// TODO: make events handled by their own subsystem

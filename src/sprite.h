@@ -25,7 +25,7 @@ extern mempool sprite_pool;
 
 
 // Internal representation of a sprite.
-typedef struct __sprite
+typedef struct _sprite
 {
 	// Keep a reference to the lucy_texture.
 	lucy_texture texture;
@@ -39,16 +39,13 @@ typedef struct __sprite
 	lucy_actor parent;
 } sprite;
 
-// Renderable: optimized way to handle hot sprites.
-typedef struct __renderable
+// Cached sprite: a reference to a hot sprite that needs to be rendered every frame.
+typedef struct _cached_sprite
 {
-	// The base sprite.
-	sprite sprite;
-	// The sprite's ID.
-	lucy_sprite id;
-	// Dirty = modified and needs to be written back.
-	bool dirty;
-} renderable;
+	uint32_t null : 1;
+	uint32_t generation : 11;
+	uint32_t index : 20;
+} cached_sprite;
 
 
 
@@ -67,22 +64,25 @@ static inline sprite *derefp(lucy_sprite p)
 
 
 
-// Loads a sprite as a renderable, returns its index.
-uint32_t renderable_warm(lucy_sprite p);
+// Loads a sprite into the cache, returns a reference to it.
+cached_sprite cache_sprite(lucy_sprite p);
 
-// Gets a pointer to a renderable so it can be modified.
-renderable *renderable_modify(uint32_t r);
+// Gets a pointer to a cached sprite so it can be modified.
+sprite *cached_sprite_modify(cached_sprite cs);
 
-// Unloads a sprite (makes it cold).
-void renderable_cool(uint32_t r);
+// Returns true if the given sprite is valid and present in cache.
+bool cached_sprite_present(cached_sprite cs);
 
-// Cools all renderables.
-void renderables_flush();
+// Evicts a hot sprite from the cache.
+void evict_sprite(cached_sprite cs);
 
-// Draw all renderables.
-void renderables_draw();
+// Evicts all sprites from the cache.
+void flush_sprite_cache();
 
-// Frees all sprite- and renderable-used memory.
+// Draw all cached sprites.
+void draw_cache();
+
+// Frees all sprite-used memory as well as the cache.
 void destroy_all_sprites();
 
 
