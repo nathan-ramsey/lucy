@@ -14,7 +14,7 @@
 
 
 // Component template internal representation.
-typedef struct __cmp_tmp
+typedef struct _cmp_tmp
 {
 	// Start/update/destroy functions.
 	void (*start)(lucy_component);
@@ -27,7 +27,7 @@ typedef struct __cmp_tmp
 } cmp_tmp;
 
 // Component internal representation.
-typedef struct __component
+typedef struct _component
 {
 	// The component's type.
 	lucy_component_type type;

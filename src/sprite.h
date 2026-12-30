@@ -25,7 +25,7 @@ extern mempool sprite_pool;
 
 
 // Internal representation of a sprite.
-typedef struct __sprite
+typedef struct _sprite
 {
 	// Keep a reference to the lucy_texture.
 	lucy_texture texture;
@@ -40,7 +40,7 @@ typedef struct __sprite
 } sprite;
 
 // Renderable: optimized way to handle hot sprites.
-typedef struct __renderable
+typedef struct _renderable
 {
 	// The base sprite.
 	sprite sprite;

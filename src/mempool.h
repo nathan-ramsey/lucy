@@ -26,7 +26,7 @@
  * Maintains a free list in order to efficiently allocate memory
  * without unnecessary calls to realloc.
  */
-typedef struct __mempool
+typedef struct _mempool
 {
 	// Pointer to the memory block.
 	void *mem;
@@ -44,7 +44,7 @@ typedef struct __mempool
 } mempool;
 
 // Metadata bitfield for each element in a memory pool. Placed -after- each element.
-typedef struct __mempool_mtdt
+typedef struct _mempool_mtdt
 {
 	uint32_t del : 1;
 	uint32_t gen : 11;

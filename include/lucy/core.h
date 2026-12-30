@@ -29,7 +29,7 @@
 
 
 // Cartesian 2D vector.
-typedef struct __lucy_vector2
+typedef struct _lucy_vector2
 {
 	float x;
 	float y;
@@ -84,7 +84,7 @@ static inline lucy_vector2 lucy_vector2_normalize(lucy_vector2 u)
 
 
 // Rectangle.
-typedef struct __lucy_rectangle
+typedef struct _lucy_rectangle
 {
 	float x;
 	float y;
@@ -121,7 +121,7 @@ static inline void lucy_rectangle_scale(lucy_rectangle *rect, lucy_vector2 u)
 
 
 // Smart reference to a scene.
-typedef struct __lucy_scene
+typedef struct _lucy_scene
 {
 	uint32_t null : 1;
 	uint32_t generation : 11;
@@ -129,7 +129,7 @@ typedef struct __lucy_scene
 } lucy_scene;
 
 // Smart reference to an actor.
-typedef struct __lucy_actor
+typedef struct _lucy_actor
 {
 	uint32_t null : 1;
 	uint32_t generation : 11;
@@ -137,7 +137,7 @@ typedef struct __lucy_actor
 } lucy_actor;
 
 // Component type: refers to a template used to construct new instances of components.
-typedef struct __lucy_component_type
+typedef struct _lucy_component_type
 {
 	uint32_t null : 1;
 	uint32_t generation : 11;
@@ -145,7 +145,7 @@ typedef struct __lucy_component_type
 } lucy_component_type;
 
 // Smart reference to a component instance.
-typedef struct __lucy_component
+typedef struct _lucy_component
 {
 	uint32_t null : 1;
 	uint32_t generation : 11;
