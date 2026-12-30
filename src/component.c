@@ -82,10 +82,12 @@ void destroy_cmp(lucy_component c)
 
 	component *_c = derefc(c);
 	cmp_tmp *_t = dereft(_c->type);
-	if (!_c->started) return;
+	if (_c->started && _t->destroy != NULL)
+	{
+		_t->destroy(c);
+		_c = derefc(c);
+	}
 
-	if (_t->destroy != NULL) _t->destroy(c);
-	_c = derefc(c);
 	free(_c->storage);
 	mp_rm(&component_pool, c.index);
 }
