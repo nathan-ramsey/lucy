@@ -11,6 +11,33 @@
 
 
 
+// Initial value for the scene iterator.
+#define DEFAULT_ITERATOR { { 1, 0, 0 }, 0 }
+
+
+
+
+
+struct _lucy_scene_iterator
+{
+	// Scene that the iterator is iterating over.
+	lucy_scene s;
+	// Index in the actor list.
+	uint32_t i : 20;
+};
+
+
+
+
+
+// The current scene iterator.
+// (lifetime = duration of start/update/destroy function, so we only need space for one).
+static lucy_scene_iterator iterator = DEFAULT_ITERATOR;
+
+
+
+
+
 mempool scene_pool = MEMPOOL_INIT(sizeof(scene));
 
 
@@ -147,4 +174,49 @@ void lucy_detatch_actor(lucy_actor a)
 			}
 		}
 	}
+}
+
+void lucy_new_scene_iterator(lucy_scene s)
+{
+	iterator = (lucy_scene_iterator) {
+		.s = s,
+		.i = 0
+	};
+	
+	if (s.null || derefs(s)->actors.count == 0) return;
+	scene *_s = derefs(s);
+	lucy_actor a = *((lucy_actor *) mp_get(&_s->actors, iterator.i));
+	while (mp_mtdt(&_s->actors, iterator.i)->del || a.null)
+		iterator.i++;
+}
+
+void lucy_scene_iterator_next()
+{
+	if (iterator.s.null) return;
+	
+	scene *_s = derefs(iterator.s);
+	uint32_t j = iterator.i;
+	lucy_actor a;
+	do
+	{
+		if (++j >= _s->actors.count) return;
+		a = *((lucy_actor *) mp_get(&_s->actors, j));
+	}
+	while (mp_mtdt(&_s->actors, j)->del || a.null);
+	if (j < _s->actors.count) iterator.i = j;
+}
+
+lucy_actor lucy_scene_iterator_get()
+{
+	if (iterator.s.null) return (lucy_actor) { .null = 1 };
+
+	lucy_actor a = *((lucy_actor *) mp_get(&derefs(iterator.s)->actors, iterator.i));
+	return a;
+}
+
+bool lucy_scene_iterator_boundary()
+{
+	if (iterator.s.null) return false;
+
+	return iterator.i >= derefs(iterator.s)->actors.count;
 }

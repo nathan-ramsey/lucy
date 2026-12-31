@@ -6,6 +6,7 @@
 
 
 #include <math.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -163,6 +164,11 @@ typedef struct _lucy_component
 
 
 
+// An interface to iterate through actors in a scene.
+typedef struct _lucy_scene_iterator lucy_scene_iterator;
+
+
+
 // Creates a new scene.
 lucy_scene lucy_new_scene();
 
@@ -177,6 +183,18 @@ void lucy_attach_actor(lucy_scene scene, lucy_actor actor);
 
 // Removes an actor from its parent scene, revoking ownership.
 void lucy_detatch_actor(lucy_actor actor);
+
+// Create a new scene iterator.
+void lucy_new_scene_iterator(lucy_scene scene);
+
+// Increment the position of the scene iterator.
+void lucy_scene_iterator_next();
+
+// Returns the actor under the iterator's current position.
+lucy_actor lucy_scene_iterator_get();
+
+// Returns true if at the end of the actor list.
+bool lucy_scene_iterator_boundary();
 
 
 
